@@ -25,6 +25,9 @@
 .profile-phone input { border:0; box-shadow:none; background:transparent; padding-left:8px; height:40px; }
 .profile-budget>legend { font-size:14px; line-height:21px; margin-bottom:8px; }
 .profile-habits { gap:26px 16px; }
+.profile-gender-options { display:flex; gap:20px; }
+.profile-gender-options label { display:inline-flex; align-items:center; gap:8px; min-height:42px; cursor:pointer; }
+.profile-gender-options input { width:18px; height:18px; accent-color:var(--primary); }
 .profile-choice-group legend { font-size:14px; line-height:21px; margin-bottom:8px; }
 .profile-pills { display:flex; flex-wrap:wrap; gap:8px; }
 .profile-pill { position:relative; cursor:pointer; }

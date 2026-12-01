@@ -37,6 +37,7 @@ export function SeekerProfileForm({ editing = false, listerLayout = false }: { e
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [attempt, setAttempt] = useState(0);
+  const [gender, setGender] = useState<Profile['gender']>(null);
   const [bio, setBio] = useState('');
   const [choices, setChoices] = useState(defaults);
   const [photo, setPhoto] = useState<File | null>(null);
@@ -52,6 +53,7 @@ export function SeekerProfileForm({ editing = false, listerLayout = false }: { e
       if (controller.signal.aborted) return;
       if (!['seeker', 'lister'].includes(data.role)) throw new Error('Profile setup is available to seeker and lister accounts.');
       setMaxDate(adultBirthDateLimit());
+      setGender(data.gender ?? null);
       setProfile(data); setBio(data.bio?.slice(0, 200) || '');
       if (data.seeker_preferences) setChoices(Object.fromEntries(habits.map(habit => [habit.key, data.seeker_preferences![habit.key] ?? ''])) as Record<HabitKey, string>);
     }).catch(error => { if (!controller.signal.aborted) setError(error.message); })
@@ -82,7 +84,7 @@ export function SeekerProfileForm({ editing = false, listerLayout = false }: { e
     const invalid = event.currentTarget.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:invalid, select:invalid, textarea:invalid');
     if (invalid) {
       const label = invalid.getAttribute('aria-label') || invalid.labels?.[0]?.querySelector('span')?.textContent?.replace(/\s*\*\s*$/, '').trim() || invalid.name;
-      setError(`${label}: ${invalid.validationMessage}`);
+      setError(invalid.name === 'gender' ? 'Please select a gender.' : `${label}: ${invalid.validationMessage}`);
       invalid.focus(); invalid.reportValidity();
       return;
     }
@@ -150,7 +152,19 @@ export function SeekerProfileForm({ editing = false, listerLayout = false }: { e
           <div className="profile-grid">
             <label className="profile-field profile-wide"> <span>Display Name <b>*</b></span><input name="display_name" autoComplete="nickname" placeholder="Your display name" required maxLength={100} defaultValue={profile?.display_name || ''} /></label>
             <label className="profile-field"><span>Date of Birth <b>*</b></span><input type="date" name="date_of_birth" autoComplete="bday" required max={maxDate} defaultValue={profile?.date_of_birth?.slice(0, 10) || ''} onChange={event => event.target.setCustomValidity(birthDateError(event.target.value) || '')} /><small>You must be at least 18 to complete your profile.</small></label>
-            <label className="profile-field"><span>Gender <b>*</b></span><select name="gender" required defaultValue={profile?.gender || ''}><option value="" disabled>Select gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
+            <fieldset className="profile-choice-group">
+              <legend>Gender <b>*</b></legend>
+              <div className="profile-gender-options">
+                {(['male', 'female'] as const).map(value => (
+                  <label key={value}>
+                    <input type="checkbox" name="gender" value={value} checked={gender === value}
+                      required={!gender} aria-label={value === 'male' ? 'Male' : 'Female'}
+                      onChange={event => setGender(event.target.checked ? value : null)} />
+                    {value === 'male' ? 'M' : 'F'}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label className="profile-field"><span>Occupation <b>*</b></span><input name="occupation" required maxLength={100} placeholder="e.g. Student, Software Engineer" defaultValue={preferences?.occupation || ''} /></label>
             <label className="profile-field"><span>Phone Number <b>*</b></span><span className="profile-phone"><span aria-hidden="true">+234</span><input name="phone_number" type="tel" autoComplete="tel-national" aria-label="Phone Number" required placeholder="8012345678" maxLength={20} defaultValue={profile?.phone_number?.replace(/^\+234/, '') || ''} /></span></label>
           </div>
