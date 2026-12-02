@@ -12,7 +12,7 @@ import { LogoSlot } from './auth-shell';
 
 export type Draft = { amenities: ListingAmenity[]; facility_notes: string; rent_amount: number | null; payment_period: 'monthly' | 'quarterly' | 'yearly' | null; service_charge: number | null; agreement_fee: number | null; legal_fee: number | null; caution_deposit: number | null; availability_status: 'available_now' | 'from_date' | null; move_in_date: string | null; state: string; city: string; area: string; landmark: string; address: string; postcode: string; latitude: number | null; longitude: number | null; property_type: string | null; bathrooms: number | null; title: string; description: string; furnishing: string | null };
 const blank: Draft = { amenities: [], facility_notes: '', rent_amount: null, payment_period: null, service_charge: null, agreement_fee: null, legal_fee: null, caution_deposit: null, availability_status: null, move_in_date: null, state: '', city: '', area: '', landmark: '', address: '', postcode: '', latitude: null, longitude: null, property_type: null, bathrooms: null, title: '', description: '', furnishing: null };
-export function ListingCreateForm({ step = 'details', pendingNavigation = false }: { pendingNavigation?: boolean; step?: 'details' | 'location' | 'pricing' | 'amenities' | 'photos' }) {
+export function ListingCreateForm({ step = 'details', returnToReview = false, pendingNavigation = false }: { returnToReview?: boolean; pendingNavigation?: boolean; step?: 'details' | 'location' | 'pricing' | 'amenities' | 'photos' }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(blank);
   const [ready, setReady] = useState(false);
@@ -51,12 +51,13 @@ export function ListingCreateForm({ step = 'details', pendingNavigation = false 
       const response = await fetch('/api/member/listings/draft', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft), signal: AbortSignal.timeout(20000) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Unable to save your draft.');
-      if (goBack) router.push(step === 'photos' ? '/dashboard/listings/new?step=amenities' : step === 'amenities' ? '/dashboard/listings/new?step=pricing' : step === 'pricing' ? '/dashboard/listings/new?step=location' : '/dashboard/listings/new');
+      if ((returnToReview && (goBack || continueFlow)) || (step === 'photos' && continueFlow)) router.push('/dashboard/listings/new?step=review');
+      else if (goBack) router.push(step === 'photos' ? '/dashboard/listings/new?step=amenities' : step === 'amenities' ? '/dashboard/listings/new?step=pricing' : step === 'pricing' ? '/dashboard/listings/new?step=location' : '/dashboard/listings/new');
       else if (continueFlow && step === 'details') router.push('/dashboard/listings/new?step=location');
       else if (continueFlow && step === 'location') router.push('/dashboard/listings/new?step=pricing');
       else if (continueFlow && step === 'pricing') router.push('/dashboard/listings/new?step=amenities');
       else if (continueFlow && step === 'amenities') router.push('/dashboard/listings/new?step=photos');
-      else setNotice(continueFlow ? 'Photos saved to your private draft.' : 'Draft saved privately. You can return to this page to continue.');
+      else setNotice('Draft saved privately. You can return to this page to continue.');
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to save your draft.'); }
     finally { lock.current = false; setBusy(false); }
   }

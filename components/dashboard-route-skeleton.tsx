@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { DashboardPageSkeleton } from './dashboard-page-skeleton';
+import { ListingReview } from './listing-review';
 import { ListingCreateForm } from './listing-create-form';
 import '../app/dashboard/listings/new/listing-create.css';
 
@@ -10,6 +11,7 @@ export function DashboardRouteSkeleton({ lister }: { lister: boolean }) {
   const query = useSearchParams();
   if (section === 'listings' && detail === 'new') {
     const step = query.get('step');
+    if (step === 'review') return <ListingReview pendingNavigation />;
     return <ListingCreateForm pendingNavigation step={step === 'photos' || step === 'amenities' || step === 'pricing' || step === 'location' ? step : 'details'} />;
   }
   const settings = section === 'profile' && (detail === 'notifications' || detail === 'privacy' || detail === 'account-management' ||

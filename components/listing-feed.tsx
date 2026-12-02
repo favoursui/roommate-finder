@@ -2,16 +2,26 @@
 
 import { CardGridSkeleton } from './page-skeletons';
 import { useEffect, useRef, useState } from 'react';
+import { money, UpfrontCost, type RentalTerms } from './listing-pricing-fields';
 import { RoomCard } from './room-card';
 
 export type ListingFilters = { city: string; area: string; kind: string };
 export type PublicListing = {
   id: string; title: string; description: string; address: string; city: string; state: string; country: string;
   owner: { display_name: string | null }; monthly_rent: number; is_available: boolean;
+  rental_details?: RentalTerms | null;
   amenities: string[] | null; available_from: string | null; created_at: string;
   images: { id: string; cdn_url: string | null; thumbnail_cdn_url: string | null; is_primary: boolean; sort_order: number }[];
 };
 type Feed = { items: PublicListing[]; total: number; pages: number };
+
+function advertisedRent(listing: PublicListing) {
+  const terms = listing.rental_details;
+  if (terms?.rent_amount && terms.payment_period) {
+    return money(terms.rent_amount) + '/' + { yearly: 'year', monthly: 'month', quarterly: 'quarter' }[terms.payment_period];
+  }
+  return listingPrice(listing.monthly_rent);
+}
 
 export function listingPrice(minorUnits: number): string {
   const amount = minorUnits / 100;
@@ -85,7 +95,7 @@ export function ListingFeed({ filters }: { filters: ListingFilters | null }) {
     {current?.error && <div className="listing-feedback" role="alert"><p>{current.error}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
     {data && (data.items.length ? <div className="landing-card-grid">{data.items.map(listing => {
       const amenities = Array.from(new Set(listing.amenities || []));
-      return <RoomCard key={listing.id} title={listing.title} location={`${listing.address}, ${listing.city}`} price={listingPrice(listing.monthly_rent)}
+      return <RoomCard key={listing.id} title={listing.title} location={`${listing.address}, ${listing.city}`} price={advertisedRent(listing)}
         listedBy={listing.owner.display_name || 'Property owner'} posted={postedAt(listing.created_at)} available={listing.is_available}
         image={photo(listing)} amenities={amenities.slice(0, 3)} additionalAmenities={Math.max(0, amenities.length - 3)}
         onViewDetails={() => { setSelected(listing); dialog.current?.showModal(); }} />;
@@ -97,7 +107,8 @@ export function ListingFeed({ filters }: { filters: ListingFilters | null }) {
     </nav>}
     <dialog ref={dialog} className="landing-dialog listing-details" aria-labelledby="listing-detail-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
       {selected && <><h2 id="listing-detail-title">{selected.title}</h2><p>{selected.address}, {selected.city}, {selected.state}</p>
-        <p className="room-price">{listingPrice(selected.monthly_rent)}</p><p className="listing-description">{selected.description}</p>
+        <p className="room-price">{advertisedRent(selected)}</p><p className="listing-description">{selected.description}</p>
+        {selected.rental_details && <UpfrontCost draft={selected.rental_details} />}
         <p>Listed by {selected.owner.display_name || 'Property owner'}</p>
         {selected.available_from && <p>Available from {new Date(selected.available_from).toLocaleDateString('en-NG')}</p>}
         {!!selected.amenities?.length && <ul aria-label="Amenities">{selected.amenities.map((amenity, index) => <li key={`${index}-${amenity}`}>{amenity}</li>)}</ul>}</>}

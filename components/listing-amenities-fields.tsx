@@ -3,7 +3,7 @@
 import { Bath, CheckCircle2, Coffee, Droplet, Power, Shield, Sun, Truck, Video, WashingMachine, Wifi, Wind, Zap } from 'lucide-react';
 import type { Draft } from './listing-create-form';
 
-const facilities = [
+export const facilities = [
   { value: 'water', label: 'Water', detail: 'Borehole supply', Icon: Droplet },
   { value: 'electricity', label: 'Electricity', detail: 'Prepaid meter', Icon: Zap },
   { value: 'security', label: 'Security', detail: '24-hour gate security', Icon: Shield },

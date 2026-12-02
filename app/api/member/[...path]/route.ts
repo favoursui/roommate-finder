@@ -10,6 +10,7 @@ const conversation = `chat/conversations/${uuid}`;
 const listingFields = ['title', 'description', 'property_type', 'address', 'city', 'state', 'country', 'monthly_rent', 'security_deposit', 'utilities_included', 'gender_preference', 'max_occupants', 'available_from', 'amenities'];
 const endpoints: Endpoint[] = [
   { path: /^auth\/session$/, methods: { GET: {} } },
+  { path: /^listings\/draft\/publish$/, methods: { POST: {} } },
   { path: /^listings\/analytics$/, methods: { GET: { query: ['end_date', 'listing_id'] } } },
   { path: /^listings\/draft\/photos$/, methods: { GET: {}, PUT: { fields: ['ids'] } } },
   { path: /^listings\/draft\/photos\/ticket$/, methods: { POST: { fields: ['filename'] } } },

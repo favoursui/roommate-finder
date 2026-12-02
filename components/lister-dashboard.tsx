@@ -20,7 +20,7 @@ import { Skeleton, ListingSkeletonRows, ConversationSkeleton } from './dashboard
 import { ListerListingEditor } from './lister-listing-editor';
 
 export type ListerAccount = { id: string; role: string; display_name: string | null; avatar_url?: string | null; is_profile_complete: boolean; lister_profile?: { lister_type: string } | null };
-export type OwnedListing = { id: string; title: string; description: string; property_type: string; address: string; city: string; state: string; country: string; monthly_rent: number; is_available: boolean; view_count: number; amenities: string[] | null; created_at: string; security_deposit?: number | null; utilities_included?: boolean; max_occupants?: number; available_from?: string | null; gender_preference?: string; images: { cdn_url: string | null; thumbnail_cdn_url: string | null; is_primary: boolean }[] };
+export type OwnedListing = { rental_details?: import("./listing-pricing-fields").RentalTerms | null; id: string; title: string; description: string; property_type: string; address: string; city: string; state: string; country: string; monthly_rent: number; is_available: boolean; view_count: number; amenities: string[] | null; created_at: string; security_deposit?: number | null; utilities_included?: boolean; max_occupants?: number; available_from?: string | null; gender_preference?: string; images: { cdn_url: string | null; thumbnail_cdn_url: string | null; is_primary: boolean }[] };
 type Summary = { conversations: number; unread_messages: number };
 type Conversation = { id: string; last_message_at: string | null; participants: { user: { id: string; display_name: string | null }; unread_count: number }[] };
 type Notice = { id: string; title: string; body: string };

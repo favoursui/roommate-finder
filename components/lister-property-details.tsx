@@ -1,5 +1,6 @@
 'use client';
 
+import { UpfrontCost, money as naira } from './listing-pricing-fields';
 import Link from 'next/link';
 import { PropertyGalleryViewer } from './property-gallery-viewer';
 import { useEffect, useRef, useState } from 'react';
@@ -10,6 +11,9 @@ const money = (value: number) => new Intl.NumberFormat('en-NG', { style: 'curren
 const imageUrl = (url: string | null) => url && (/^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url)) ? url : undefined;
 
 export function ListerPropertyDetails({ listing, busy, onEdit, onAvailability, onDeleted }: { listing: OwnedListing; busy: boolean; onEdit: (listing: OwnedListing) => void; onAvailability: (listing: OwnedListing) => void; onDeleted: () => void }) {
+  const terms = listing.rental_details;
+  const rent = terms?.rent_amount ? naira(terms.rent_amount) : money(listing.monthly_rent);
+  const period = terms?.payment_period ? { monthly: 'month', yearly: 'year', quarterly: 'quarter' }[terms.payment_period] : 'month';
   const [menu, setMenu] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState('');
@@ -28,7 +32,7 @@ export function ListerPropertyDetails({ listing, busy, onEdit, onAvailability, o
   }, [menu]);
   async function share() {
     setMenu(false); setError(''); setMessage('');
-    const text = `${listing.title}\n${listing.city}, ${listing.state}\n${money(listing.monthly_rent)} per month\n${listing.description}`;
+    const text = `${listing.title}\n${listing.city}, ${listing.state}\n${rent} per ${period}\n${listing.description}`;
     try { if (navigator.share) await navigator.share({ title: listing.title, text }); else { await navigator.clipboard.writeText(text); setMessage('Property details copied.'); } }
     catch (reason) { if (!(reason instanceof DOMException && reason.name === 'AbortError')) setError('Could not share the property. Please try again.'); }
   }
@@ -44,7 +48,7 @@ export function ListerPropertyDetails({ listing, busy, onEdit, onAvailability, o
   }
   return <article className="property-details">
     <nav className="property-breadcrumb" aria-label="Breadcrumb"><Link href="/dashboard?view=listings">My Listings</Link><span>›</span><span>Property Details</span></nav>
-    <header className="property-heading"><div><div className="property-title"><h1>{listing.title}</h1><span className={`lister-status ${listing.is_available ? 'published' : 'paused'}`}>{listing.is_available ? 'Published' : 'Paused'}</span></div><p><MapPin size={17} />{listing.city}, {listing.state}</p><p className="property-price"><strong>{money(listing.monthly_rent)}</strong> / month</p></div>
+    <header className="property-heading"><div><div className="property-title"><h1>{listing.title}</h1><span className={`lister-status ${listing.is_available ? 'published' : 'paused'}`}>{listing.is_available ? 'Published' : 'Paused'}</span></div><p><MapPin size={17} />{listing.city}, {listing.state}</p><p className="property-price"><strong>{rent}</strong> / {period}</p></div>
       <div className="property-actions"><button className="lister-primary" onClick={() => onEdit(listing)}>Edit Listing</button><div ref={menuRef}><button ref={trigger} className="property-more" aria-label="Property actions" aria-expanded={menu} aria-controls="property-actions-panel" onClick={() => setMenu(value => !value)}><MoreHorizontal size={22} /></button>
         {menu && <div className="property-action-menu" id="property-actions-panel"><button onClick={() => void share()}><Share2 /><span>Share<small>Copy or share the property details</small></span></button><button disabled={busy} onClick={() => { setMenu(false); onAvailability(listing); }}><PauseCircle /><span>{listing.is_available ? 'Pause' : 'Publish'}<small>{listing.is_available ? 'Temporarily hide from seekers' : 'Make visible to seekers'}</small></span></button><button disabled><CircleCheck /><span>Mark as Rented<small>Not available yet</small></span></button><button className="property-delete" onClick={() => { setMenu(false); setError(''); deleteDialog.current?.showModal(); }}><Trash2 /><span>Delete<small>Remove this listing</small></span></button></div>}
       </div></div></header>
@@ -57,7 +61,7 @@ export function ListerPropertyDetails({ listing, busy, onEdit, onAvailability, o
       <section className="property-panel"><h2>Location</h2><dl className="property-specs"><div><dt>City</dt><dd>{listing.city}</dd></div><div><dt>State</dt><dd>{listing.state}</dd></div><div><dt>Country</dt><dd>{listing.country}</dd></div></dl><div className="property-map-placeholder"><MapPin size={28} /><span>{listing.city}, {listing.state}</span></div></section>
       <section className="property-panel"><h2>Recent inquiries</h2><p>Inquiries for individual properties are not available yet.</p><Link href="/dashboard?view=messages">Open messages →</Link></section>
     </div><aside>
-      <section className="property-panel"><h2>Rental information</h2><p className="property-price"><strong>{money(listing.monthly_rent)}</strong> / month</p><dl className="property-rent"><div><dt>Payment period</dt><dd>Monthly</dd></div><div><dt>Monthly rent</dt><dd>{money(listing.monthly_rent)}</dd></div><div><dt>Security deposit</dt><dd>{listing.security_deposit == null ? 'Not specified' : money(listing.security_deposit)}</dd></div></dl><p>Additional fees and payment terms have not been provided.</p></section>
+      <section className="property-panel"><h2>Rental information</h2><p className="property-price"><strong>{rent}</strong> / {period}</p>{terms ? <UpfrontCost draft={terms}/> : <><dl className="property-rent"><div><dt>Payment period</dt><dd>Monthly</dd></div><div><dt>Monthly rent</dt><dd>{money(listing.monthly_rent)}</dd></div><div><dt>Security deposit</dt><dd>{listing.security_deposit == null ? 'Not specified' : money(listing.security_deposit)}</dd></div></dl><p>Additional fees and payment terms have not been provided.</p></>}</section>
       <section className="property-panel"><h2>Availability &amp; permissions</h2><p>{listing.is_available ? 'Accepting inquiries' : 'Listing paused'}</p>{listing.available_from && <p>Available from {new Date(listing.available_from).toLocaleDateString()}</p>}</section>
       <section className="property-panel" id="listing-performance"><h2>Listing performance</h2><div className="property-performance"><Eye size={20} /><strong>{listing.view_count.toLocaleString()}</strong><span>Total views</span></div><Link href="/dashboard?view=analytics">View weekly performance</Link></section>
     </aside></div>
