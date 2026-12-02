@@ -1,5 +1,7 @@
 'use client';
 
+import { AccountPhoto } from './account-photo';
+
 import { CardGridSkeleton, InboxSkeleton, ProfileSkeleton } from './page-skeletons';
 import { ConversationSkeleton } from './dashboard-skeleton';
 import Link from 'next/link';
@@ -26,7 +28,7 @@ type Preferences = { occupation: string | null; budget_min: number; budget_max: 
   sleep_schedule?: string; cleanliness?: string; noise_level?: string; guests?: string; smoking?: string; pets?: string };
 type Person = { id: string; display_name: string | null; age: number | null; avatar_url: string | null; bio: string | null; updated_at: string | null; preferences: Preferences };
 type Page<T> = { items: T[]; total: number; page: number; pages: number };
-type Dashboard = { user: { id: string; display_name: string | null; is_profile_complete: boolean; seeker_preferences?: Preferences | null };
+type Dashboard = { user: { id: string; avatar_url?: string | null; display_name: string | null; is_profile_complete: boolean; seeker_preferences?: Preferences | null };
   rooms: Page<PublicListing>; roommates: Page<Person>; saved: { kind: Kind; id: string }[];
   recent_saved: PublicListing[]; searches: (Filters & { id: string })[]; match_count: number };
 type Selection = { kind: 'room'; item: PublicListing } | { kind: 'roommate'; item: Person } | { kind: 'notifications' };
@@ -220,7 +222,7 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
         <span className="dashboard-header-title">Dashboard</span>
         <div className="dashboard-account"><span className="dashboard-location"><MapPin size={16} />{location || 'Set your location'}</span>
           <button className="dashboard-bell" aria-label="Notifications" onClick={() => showNotifications()}><Bell size={20} /></button>
-          <Link href="/dashboard/profile" className="dashboard-user"><span className="dashboard-avatar">{data ? initials : '…'}</span><span>{fullName}</span></Link>
+          <Link href="/dashboard/profile" className="dashboard-user"><span className="dashboard-avatar"><AccountPhoto url={data?.user.avatar_url} fallback={data ? initials : '…'} /></span><span>{fullName}</span></Link>
         </div>
       </header>
       <main className={`dashboard-main ${view === 'profile' ? (profileSettings ? 'dashboard-notification-preferences' : 'dashboard-own-profile') : view === 'browse' ? 'dashboard-browse' : view === 'saved' ? 'dashboard-saved' : view === 'messages' ? (profileConversation ? 'dashboard-profile-main' : 'dashboard-messages-main') : ''}`} >

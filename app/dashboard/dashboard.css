@@ -31,6 +31,7 @@
 .dashboard-location svg { color: #171642; flex-shrink: 0; }
 .dashboard-bell { display: grid; place-items: center; height: 40px; width: 40px; border: 1px solid #eee; border-radius: 50%; background: white; }
 .dashboard-user { display: flex; gap: 12px; align-items: center; }
+.dashboard-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .dashboard-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--dashboard-blue); color: white; font-size: 12px; font-weight: 700; flex-shrink: 0; }
 .dashboard-main { padding: 16px 54px 92px 20px; max-width: 1550px; margin: auto; }
 .dashboard-welcome h1 { font-size: 32px; line-height: 1.4; font-weight: 800; margin: 0 0 4px; letter-spacing: -.6px; }

@@ -1,5 +1,7 @@
 'use client';
 
+import { AccountPhoto } from './account-photo';
+
 import { ProfileSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import '../app/dashboard/profile/profile.css';
@@ -71,15 +73,12 @@ export function DashboardProfile({ onLogout, loggingOut, onNotifications, lister
   const tags = [prefs.smoking, prefs.sleep_schedule, prefs.cleanliness, prefs.noise_level].filter(Boolean) as string[];
   const format = (amount: number) => new Intl.NumberFormat('en-NG', { notation: 'compact', maximumFractionDigits: 1 }).format(amount);
   const budget = prefs.budget_min != null && prefs.budget_max != null ? `NGN ${format(prefs.budget_min)}–NGN ${format(prefs.budget_max)}/monthly` : 'Not specified';
-  const photo = user.avatar_url && (/^https?:\/\//i.test(user.avatar_url) || /^\/(?!\/)/.test(user.avatar_url)) ? user.avatar_url : undefined;
   const visibility = <button type="button" className="my-profile-switch" role="switch" aria-label="Profile visibility" aria-checked={user.is_profile_visible} disabled={busy} onClick={toggleVisibility}><span /></button>;
   return <div className={listerActivity ? "my-profile lister-own-profile" : "my-profile"}>
     {error && !panel && <p className="dashboard-error" role="alert">{error}</p>}
     <div className="my-profile-columns"><div className="my-profile-stack">
       <section className="my-profile-card my-profile-intro" aria-label="Your profile">
-        <div className="my-profile-photo" data-asset-slot="profile-photo">{photo ?
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="Your profile" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} /> : <UserRound size={72} strokeWidth={1} />}
+        <div className="my-profile-photo" data-asset-slot="profile-photo"><AccountPhoto url={user.avatar_url} alt="Your profile" fallback={<UserRound size={72} strokeWidth={1} />} />
           <Link href={editUrl(listerActivity ? 'lister-profile-title' : 'profile-photo')} aria-label="Change profile photo"><Camera size={18} /></Link>
         </div>
         <div className="my-profile-identity"><h1>{user.display_name || 'Your account'}{user.is_email_verified && <BadgeCheck className="my-profile-verified" aria-label="Email verified" />}</h1><p>{listerActivity ? listerType : prefs.preferred_location || 'Location not specified'}</p><div className="my-profile-strength"><span>Profile Strength</span><strong>{completion}%</strong></div><Progress value={completion} /></div>
