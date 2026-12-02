@@ -10,7 +10,7 @@ export function DashboardRouteSkeleton({ lister }: { lister: boolean }) {
   const query = useSearchParams();
   if (section === 'listings' && detail === 'new') {
     const step = query.get('step');
-    return <ListingCreateForm pendingNavigation step={step === 'amenities' || step === 'pricing' || step === 'location' ? step : 'details'} />;
+    return <ListingCreateForm pendingNavigation step={step === 'photos' || step === 'amenities' || step === 'pricing' || step === 'location' ? step : 'details'} />;
   }
   const settings = section === 'profile' && (detail === 'notifications' || detail === 'privacy' || detail === 'account-management' ||
     detail === 'security' || detail === 'help-support' || detail === 'blocked-users') ? detail : undefined;

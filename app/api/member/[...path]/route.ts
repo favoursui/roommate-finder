@@ -11,6 +11,9 @@ const listingFields = ['title', 'description', 'property_type', 'address', 'city
 const endpoints: Endpoint[] = [
   { path: /^auth\/session$/, methods: { GET: {} } },
   { path: /^listings\/analytics$/, methods: { GET: { query: ['end_date', 'listing_id'] } } },
+  { path: /^listings\/draft\/photos$/, methods: { GET: {}, PUT: { fields: ['ids'] } } },
+  { path: /^listings\/draft\/photos\/ticket$/, methods: { POST: { fields: ['filename'] } } },
+  { path: new RegExp(`^listings/draft/photos/${uuid}$`), methods: { DELETE: {} } },
   { path: /^listings\/draft$/, methods: { GET: {}, PUT: { fields: ['property_type', 'bathrooms', 'title', 'description', 'furnishing', 'state', 'city', 'area', 'landmark', 'address', 'postcode', 'latitude', 'longitude', 'rent_amount', 'payment_period', 'service_charge', 'agreement_fee', 'legal_fee', 'caution_deposit', 'availability_status', 'move_in_date', 'amenities', 'facility_notes'] } } },
   { path: /^listings\/(me|workspace-summary)$/, methods: { GET: {} } },
   { path: /^listings$/, methods: { POST: { fields: listingFields } } },
@@ -160,6 +163,9 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     }
     if (upstream.status === 204) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
     const data: unknown = await upstream.json();
+    if (upstream.ok && path === 'listings/draft/photos/ticket') {
+      return json({ ...data as { ticket: string }, uploadUrl: `${base}/listings/draft/photos/upload` }, 200);
+    }
     const response = json(upstream.ok ? data : { message: upstreamMessage(data) }, upstream.status);
     if (upstream.ok && ((path === 'users/me' && request.method === 'DELETE') || path === 'auth/change-password')) {
       for (const name of ['rmf_access', 'rmf_refresh', 'rmf_verification_email']) response.cookies.delete(name);
