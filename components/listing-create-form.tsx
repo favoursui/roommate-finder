@@ -20,7 +20,7 @@ export function ListingCreateForm({ step = 'details', returnToReview = false, pe
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [photoState, setPhotoState] = useState({ count: 0, pending: true });
+  const [photoState, setPhotoState] = useState({ count: 0, busy: false, loaded: false });
   const lock = useRef(false);
   useEffect(() => {
     if (pendingNavigation) return;
@@ -43,7 +43,7 @@ export function ListingCreateForm({ step = 'details', returnToReview = false, pe
   function change<K extends keyof Draft>(key: K, value: Draft[K]) { setDraft(previous => ({ ...previous, [key]: value })); setNotice(''); }
   async function save(continueFlow: boolean, goBack = false) {
     if (lock.current || !ready) return;
-    if (step === 'photos' && photoState.pending) return;
+    if (step === 'photos' && (photoState.busy || (continueFlow && !photoState.loaded))) return;
     if (continueFlow && step === 'photos' && photoState.count < 3) { setError('Upload at least 3 photos to continue.'); return; }
     if (continueFlow && step === 'location' && (draft.latitude === null || draft.longitude === null)) { setError('Place a pin on the map before continuing.'); return; }
     lock.current = true; setBusy(true); setError(''); setNotice('');
@@ -72,7 +72,7 @@ export function ListingCreateForm({ step = 'details', returnToReview = false, pe
       <label>Description <em>*</em><textarea required minLength={20} maxLength={5000} value={draft.description} onChange={event => change('description', event.target.value)} aria-describedby="listing-description-hint" /></label><p className="listing-field-hint" id="listing-description-hint">Describe the room, shared spaces and who lives here.</p></section>
       <fieldset className="listing-furnishing"><legend>Furnishing <em>*</em></legend><div>{[['furnished', 'Furnished'], ['part_furnished', 'Part-furnished'], ['unfurnished', 'Unfurnished']].map(([value, label]) => <label key={value}><input type="radio" name="furnishing" required value={value} checked={draft.furnishing === value} onChange={() => change('furnishing', value)} />{label}</label>)}</div><p className="listing-field-hint">{draft.furnishing === 'furnished' ? 'Includes a bed, wardrobe and essential room furniture.' : draft.furnishing === 'part_furnished' ? 'Includes some furniture. Describe what is provided above.' : draft.furnishing === 'unfurnished' ? 'The property is offered without furniture.' : 'Choose how the property will be furnished.'}</p></fieldset>
       <aside className="listing-create-tip"><House size={24} /><div><strong>Make a great first impression</strong><p>A specific title and an honest description help the right room seekers find your property.</p></div></aside></>}
-      <footer><fieldset disabled={step === 'photos' && photoState.pending}><div className="listing-create-actions">{step !== 'details' && <button type="button" onClick={() => void save(false, true)}>Back</button>}<button type="button" onClick={() => void save(false)}>Save draft</button><button type="submit" className="listing-continue">{busy ? 'Saving…' : 'Continue'}</button></div></fieldset><p className="listing-field-hint">{step !== 'details' ? 'Going back keeps all your answers.' : 'Your draft is private until you publish.'}</p></footer>
+      <footer><fieldset disabled={step === 'photos' && photoState.busy}><div className="listing-create-actions">{step !== 'details' && <button type="button" onClick={() => void save(false, true)}>Back</button>}<button type="button" onClick={() => void save(false)}>Save draft</button><button type="submit" className="listing-continue" disabled={step === 'photos' && !photoState.loaded}>{busy ? 'Saving…' : 'Continue'}</button></div></fieldset><p className="listing-field-hint">{step !== 'details' ? 'Going back keeps all your answers.' : 'Your draft is private until you publish.'}</p></footer>
     </fieldset></form>
     {error && <p className="listing-create-error" role="alert">{error} {!ready && <button onClick={() => setRetry(value => value + 1)}>Retry</button>}</p>}{notice && <p className="listing-create-notice" role="status">{notice}</p>}
   </article></main>;

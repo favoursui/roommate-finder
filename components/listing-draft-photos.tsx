@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Camera, CloudUpload, Move, Trash2 } from 'lucide-react';
 
 type Photo = { id: string; name: string; url: string };
-type Status = { count: number; pending: boolean };
+type Status = { count: number; busy: boolean; loaded: boolean };
 const endpoint = '/api/member/listings/draft/photos';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { cache: 'no-store', ...options });
+  if (path === endpoint && !options?.method && response.status === 404) {
+    throw new Error('The photo gallery is unavailable on the server. You can save your draft and return later.');
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.message || 'Unable to update your photos.');
   return data;
@@ -54,10 +57,13 @@ export function ListingDraftPhotos({ ready, onState }: { ready: boolean; onState
     const controller = new AbortController();
     request<Photo[]>(endpoint, { signal: controller.signal }).then(result => {
       if (!controller.signal.aborted) { setPhotos(result); setLoaded(true); }
-    }).catch(() => { if (!controller.signal.aborted) setError('Could not load your photos.'); });
+    }).catch(reason => {
+      if (!controller.signal.aborted) setError(reason instanceof Error && !(reason instanceof SyntaxError || reason instanceof TypeError)
+        ? reason.message : 'Could not load your photos. Please try again.');
+    });
     return () => controller.abort();
   }, [ready, retry]);
-  useEffect(() => { onState({ count: photos.length, pending: busy || !loaded }); }, [busy, loaded, photos.length, onState]);
+  useEffect(() => { onState({ count: photos.length, busy, loaded }); }, [busy, loaded, photos.length, onState]);
 
   async function perform(action: () => Promise<void>) {
     if (locked.current || !loaded) return;
@@ -112,7 +118,7 @@ export function ListingDraftPhotos({ ready, onState }: { ready: boolean; onState
       <input hidden ref={input} type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif" aria-label="Choose listing photos"
         onChange={event => { add(Array.from(event.target.files || [])); event.target.value = ''; }} />
     </div>
-    <h3>Your photos · {photos.length + (active ? 1 : 0)} selected</h3>
+    <h3>Your photos{loaded && ` · ${photos.length + (active ? 1 : 0)} selected`}</h3>
     <p className="listing-field-hint">Drag the move handle or use arrows to reorder. The cover photo appears first. The bin removes a photo.</p>
     <div className="photo-grid">{photos.map((photo, index) => <article key={photo.id}
       onDragOver={event => event.preventDefault()} onDrop={event => {
@@ -136,7 +142,7 @@ export function ListingDraftPhotos({ ready, onState }: { ready: boolean; onState
       <div className="photo-caption"><strong>{active.name}</strong><small>{active.percent === 100 ? 'Processing' : 'Uploading'} · {active.percent}%</small></div>
       <progress aria-label={`Uploading ${active.name}`} max={100} value={active.percent} />
     </article>}</div>
-    <p className="listing-field-hint" role="status">{photos.length} uploaded{active && ` · ${active.name} · ${active.percent === 100 ? 'Processing…' : active.percent + '%'}`}</p>
+    <p className="listing-field-hint" role="status">{loaded ? `${photos.length} uploaded` : error ? '' : 'Loading photos…'}{active && ` · ${active.name} · ${active.percent === 100 ? 'Processing…' : active.percent + '%'}`}</p>
     {error && <p role="alert" className="listing-create-error">{error} <button type="button" disabled={busy} onClick={() => { setLoaded(false); setError(''); setRetry(n => n + 1); }}>Reload photos</button></p>}
     <aside className="listing-location-note"><Camera size={22} /><span>Show the bedroom, shared spaces and bathroom. Use clear, well-lit photos without people, phone numbers or watermarks. Finish uploads before publishing.</span></aside>
   </div>;
