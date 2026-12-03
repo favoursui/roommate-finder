@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile, X } from 'lucide-react';
-import { decryptMessage, encryptMessage, prepareIdentity, type ChatIdentity } from './chat-crypto';
+import { ChatDeviceLink } from './chat-device-link';
+import { LinkRequired, recipientKeys, type KeyDirectory, decryptMessage, encryptMessage, prepareIdentity, type ChatIdentity } from './chat-crypto';
 
 type Person = { id: string; display_name: string | null; avatar_url: string | null; location?: string | null; role: string; is_phone_verified: boolean };
 type Participant = { user: Person; unread_count: number; is_muted: boolean; is_archived?: boolean; is_pinned: boolean };
@@ -27,7 +28,7 @@ function Avatar({ person }: { person?: Person }) {
 function Verified({ person }: { person?: Person }) { return person?.is_phone_verified ? <BadgeCheck className="chat-verified" size={18} aria-label="Phone verified" /> : null; }
 async function textOf(message: Message, user: string, identity: ChatIdentity | null) {
   if (message.message_type !== 'text') return 'Attachment';
-  if (!identity) return 'Encrypted message — open in your original browser.';
+  if (!identity) return 'Encrypted message — link this browser to read it.';
   try { return await decryptMessage(message, user, identity); } catch { return 'This message cannot be opened in this browser.'; }
 }
 
@@ -35,6 +36,8 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   const router = useRouter();
   const [identity, setIdentity] = useState<ChatIdentity | null>(null);
   const [keyError, setKeyError] = useState('');
+  const [needsLink, setNeedsLink] = useState(false);
+  const [keyAttempt, setKeyAttempt] = useState(0);
   const [keysReady, setKeysReady] = useState(false);
   const [feed, setFeed] = useState<Feed | null>(null);
   const [page, setPage] = useState(1);
@@ -56,14 +59,14 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   useEffect(() => {
     let cancelled = false;
     prepareIdentity(userId, async () => {
-      try { return (await request<{ public_key: string }>(`chat/keys/${userId}`)).public_key; }
+      try { return await request<KeyDirectory>(`chat/keys/${userId}`); }
       catch (reason) { if (reason instanceof ChatError && reason.status === 404) return null; throw reason; }
     }, async public_key => { await request('chat/keys/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ public_key }) }); })
-      .then(value => { if (!cancelled) setIdentity(value); })
-      .catch(reason => { if (!cancelled) setKeyError(reason.message); })
+      .then(value => { if (!cancelled) { setIdentity(value); setNeedsLink(false); setKeyError(''); } })
+      .catch(reason => { if (!cancelled) { setIdentity(null); setNeedsLink(reason instanceof LinkRequired); setKeyError(reason.message); } })
       .finally(() => { if (!cancelled) setKeysReady(true); });
     return () => { cancelled = true; };
-  }, [request, userId]);
+  }, [request, userId, keyAttempt]);
   useEffect(() => {
     if (!keysReady) return;
     const controller = new AbortController();
@@ -99,6 +102,7 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   const unread = feed?.items.filter(item => !item.participants.find(p => p.user.id === userId)?.is_archived).reduce((sum, item) => sum + (item.participants.find(p => p.user.id === userId)?.unread_count || 0), 0);
   return <div className={variant === 'lister' ? 'lister-messages-page' : 'seeker-messages-page'}>
     {variant === 'lister' && <header className="lister-messages-heading"><h1>Messages &amp; Enquiries</h1><p>Connect with seekers and keep every enquiry in one place.</p></header>}
+    {(identity || needsLink) && <ChatDeviceLink key={userId} user={userId} identity={identity} request={request} refresh={() => setKeyAttempt(value => value + 1)} />}
     <div className={`dashboard-messages ${selected || openingThread ? 'chat-is-open' : ''}`}>
     <section className="chat-inbox" aria-label="Conversations">
       {variant === 'lister' ? <div className="lister-conversations-heading"><h2>Conversations</h2><span title="Unread messages on this page">{unread ?? '—'} unread</span></div> : <><h1>Messages</h1><p className="chat-description">Keep your conversations with roommates and listers in one place.</p></>}
@@ -196,10 +200,11 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
     sendLock.current = true; setSending(true); setError('');
     const text = draft.trim();
     try {
-      let recipient: { public_key: string };
+      let recipient: KeyDirectory;
       try { recipient = await request(`chat/keys/${person.id}`); }
       catch (reason) { if (reason instanceof ChatError && reason.status === 404) throw new Error('This person needs to open Messages once before you can send them an encrypted message.'); throw reason; }
-      const payload = await encryptMessage(text, conversation.id, userId, { [userId]: identity.publicKey, [person.id]: recipient.public_key });
+      const own = await request<KeyDirectory>(`chat/keys/${userId}`);
+      const payload = await encryptMessage(text, conversation.id, userId, { ...recipientKeys(userId, own), ...recipientKeys(person.id, recipient) });
       const message = await request<Message>(`chat/conversations/${conversation.id}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!mounted.current) return;
       generation.current += 1; nearBottom.current = true; setMessages(current => [...current.filter(item => item.id !== message.id), { ...message, text }]); setDraft(''); refresh.current(); input.current?.focus();

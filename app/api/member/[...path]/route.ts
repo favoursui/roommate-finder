@@ -8,7 +8,12 @@ type Endpoint = {
 const uuid = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 const conversation = `chat/conversations/${uuid}`;
 const listingFields = ['title', 'description', 'property_type', 'address', 'city', 'state', 'country', 'monthly_rent', 'security_deposit', 'utilities_included', 'gender_preference', 'max_occupants', 'available_from', 'amenities'];
+const linkPath = 'chat/devices/[0-9a-f]{16}';
 const endpoints: Endpoint[] = [
+  { path: /^chat\/devices\/request$/, methods: { POST: { fields: ['public_key'] } } },
+  { path: new RegExp(`^${linkPath}/challenge$`), methods: { GET: {} } },
+  { path: new RegExp(`^${linkPath}/approve$`), methods: { POST: { fields: ['proof'] } } },
+  { path: new RegExp(`^${linkPath}/history$`), methods: { GET: { query: ['after'] }, POST: { fields: ['history_token', 'grants'] } } },
   { path: /^auth\/session$/, methods: { GET: {} } },
   { path: /^listings\/draft\/publish$/, methods: { POST: {} } },
   { path: /^listings\/analytics$/, methods: { GET: { query: ['end_date', 'listing_id'] } } },

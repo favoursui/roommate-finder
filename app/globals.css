@@ -239,3 +239,9 @@ button:disabled { cursor:wait; opacity:.65; }
   ::view-transition-group(forgot-form),
   ::view-transition-group(signup-form) { animation-duration: 200ms; }
 }
+
+.chat-device-link { padding: .6rem 1rem; background: white; border-bottom: 1px solid #e4e5ec; }
+.chat-device-link button { color: #080780; padding: .4rem .65rem; border: 1px solid #d8d9e7; border-radius: .5rem; background: white; }
+.chat-device-link div { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .75rem; }
+.chat-device-link input { border: 1px solid #bbb; border-radius: .35rem; max-width: 100%; padding: .4rem; }
+.chat-device-link p { flex-basis: 100%; margin: 0; font-size: .85rem; }
