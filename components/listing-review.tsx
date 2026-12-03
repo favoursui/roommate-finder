@@ -67,8 +67,8 @@ export function ListingReview({ pendingNavigation = false }: { pendingNavigation
     draft.state.trim() && draft.city.trim() && draft.area.trim() && draft.address.trim() && draft.latitude != null && draft.longitude != null,
     draft.rent_amount && draft.payment_period, draft.availability_status && (draft.availability_status === 'available_now' || draft.move_in_date), true,
   ].filter(Boolean).length : 0;
-  return <main className="listing-create-page listing-location-page"><article className="listing-create-card listing-review">
-    <header><LogoSlot /><h1>Your Listing/Create Listing</h1></header>
+  return <main className="listing-create-page listing-location-page"><article className="listing-create-card listing-final-step listing-review">
+    <header><LogoSlot listing /><h1>Your Listing/Create Listing</h1></header>
     <div className="listing-create-intro"><h2>Review &amp; publish</h2><p>Here’s how your listing will look to renters.</p>
       {draft && <p>{complete} of 6 sections complete</p>}</div>
     {!draft && !error && <div aria-label="Loading listing preview" role="status" className="review-loading"><i/><i/>{sections.slice(1).map(name => <i key={name}/>)}</div>}
@@ -86,11 +86,11 @@ export function ListingReview({ pendingNavigation = false }: { pendingNavigation
       <section><SectionTitle index={1}/><h2>{draft.title || 'Add a listing title'}</h2>
         <dl className="review-facts">{[['Property', draft.property_type], ['Furnishing', draft.furnishing?.replace('_','-')], ['Bathrooms', draft.bathrooms]].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value || 'Missing'}</dd></div>)}</dl>
         <strong>About this home</strong><p className="review-description">{draft.description}</p></section>
-      <section><SectionTitle index={2}/><p><MapPin size={18}/> {[draft.area,draft.city,draft.state].filter(Boolean).join(', ')}</p><p>{draft.landmark}</p>
+      <section><SectionTitle index={2}/><p className="review-location"><MapPin size={18}/> {[draft.area,draft.city,draft.state].filter(Boolean).join(', ')}</p><p>{draft.landmark}</p>
         <aside className="listing-location-note"><Lock size={18}/>Renters see the neighbourhood and nearby landmark. Your full address and exact map pin stay private.</aside></section>
       <section><SectionTitle index={3}/><strong className="review-price">{draft.rent_amount ? money(draft.rent_amount) : 'Add rent'}</strong>
         <p>{draft.payment_period && {monthly:'Per month', quarterly:'Per quarter', yearly:'Per year'}[draft.payment_period]}</p><UpfrontCost draft={draft}/></section>
-      <section><SectionTitle index={4}/><dl className="review-facts"><div><dt>Status</dt><dd>{draft.availability_status === 'from_date' ? 'Available from a date' : draft.availability_status ? 'Available now' : 'Missing'}</dd></div>
+      <section><SectionTitle index={4}/><dl className="review-facts review-availability"><div><dt>Status</dt><dd>{draft.availability_status === 'from_date' ? 'Available from a date' : draft.availability_status ? 'Available now' : 'Missing'}</dd></div>
         {draft.availability_status === 'from_date' && <div><dt>Move-in date</dt><dd>{draft.move_in_date ? new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'UTC'}).format(new Date(draft.move_in_date)) : 'Missing'}</dd></div>}</dl></section>
       <section><SectionTitle index={5}/><div className="review-tags">{selected.map(({value,label,Icon}) => <span key={value}><Icon size={16}/>{label}</span>)}</div>
         <p>{selected.map(item => item.detail).join(' · ') || 'No amenities selected'}</p><p>{draft.facility_notes}</p></section>

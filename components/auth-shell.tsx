@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
-export function LogoSlot() {
+export function LogoSlot({ listing = false }: { listing?: boolean } = {}) {
   return (
-    <Link href="/" aria-label="Roommate Finder home" className="logo-slot" data-asset-slot="brand-logo">
-      <Image src="/brand/RMF_logo.svg" alt="Roommate Finder" style={{ height: 60, width: 'auto' }} width={40} height={40} />
+    <Link href="/" aria-label="Roommate Finder home" className={listing ? "listing-brand-mark" : "logo-slot"} data-asset-slot="brand-logo">
+      {listing ? <Image src="/brand/listing-mark.png" alt="Roommate Finder" width={108} height={83} /> : <Image src="/brand/RMF_logo.svg" alt="Roommate Finder" style={{ height: 60, width: 'auto' }} width={40} height={40} />}
     </Link>
   );
 }
