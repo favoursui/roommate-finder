@@ -1,12 +1,13 @@
 'use client';
 
+import { AccountPhoto } from './account-photo';
 import { ConversationSkeleton } from './dashboard-skeleton';
 import { MessageBubblesSkeleton, ThreadSkeleton } from './page-skeletons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile } from 'lucide-react';
+import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile, UserRound } from 'lucide-react';
 import { ChatDeviceLink } from './chat-device-link';
 import { LinkRequired, recipientKeys, type KeyDirectory, decryptMessage, encryptMessage, prepareIdentity, type ChatIdentity } from './chat-crypto';
 
@@ -26,12 +27,9 @@ const name = (person?: Person) => person?.display_name || 'Roommate Finder membe
 const time = (date: string) => new Date(date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function day(date: string) { const value = new Date(date); return value.toDateString() === new Date().toDateString() ? 'Today' : value.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }); }
 function Avatar({ person }: { person?: Person }) {
-  const src = person?.avatar_url;
-  return <span className="chat-avatar" data-asset-slot="profile-image">
-    <span aria-hidden="true">{Array.from(name(person).trim())[0]?.toUpperCase()}</span>
-    {src && (/^https?:\/\//i.test(src) || /^\/(?!\/)/.test(src)) &&
-    // eslint-disable-next-line @next/next/no-img-element
-    <img key={src} src={src} alt="" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}</span>;
+  return <span className="chat-avatar" data-asset-slot="profile-image" aria-hidden="true">
+    <AccountPhoto url={person?.avatar_url} fallback={<UserRound size="50%" strokeWidth={1} />} />
+  </span>;
 }
 function Verified({ person }: { person?: Person }) { return person?.is_phone_verified ? <BadgeCheck className="chat-verified" size={18} aria-label="Phone verified" /> : null; }
 async function textOf(message: Message, user: string, identity: ChatIdentity | null) {
