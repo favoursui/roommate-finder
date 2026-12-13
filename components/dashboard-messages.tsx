@@ -3,11 +3,17 @@
 import { ConversationSkeleton } from './dashboard-skeleton';
 import { MessageBubblesSkeleton, ThreadSkeleton } from './page-skeletons';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile, X } from 'lucide-react';
+import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile } from 'lucide-react';
 import { ChatDeviceLink } from './chat-device-link';
 import { LinkRequired, recipientKeys, type KeyDirectory, decryptMessage, encryptMessage, prepareIdentity, type ChatIdentity } from './chat-crypto';
+
+const EmojiPicker = dynamic(() => import('emoji-picker-react'), {
+  ssr: false,
+  loading: () => <span role="status">Loading emojis…</span>,
+});
 
 type Person = { id: string; display_name: string | null; avatar_url: string | null; location?: string | null; role: string; is_phone_verified: boolean };
 type Participant = { user: Person; unread_count: number; is_muted: boolean; is_archived?: boolean; is_pinned: boolean };
@@ -149,6 +155,48 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
   const [settingsBusy, setSettingsBusy] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
+  const emojiButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!emoji) return;
+    function dismiss(event: Event) {
+      if (event.target instanceof Node && !picker.current?.contains(event.target) && !emojiButton.current?.contains(event.target)) {
+        setEmoji(false);
+      }
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setEmoji(false);
+        emojiButton.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [emoji]);
+
+  function insertEmoji(value: string) {
+    const field = input.current;
+    if (!field || field.disabled) return;
+    const { selectionStart: start, selectionEnd: end } = field;
+    const next = draft.slice(0, start) + value + draft.slice(end);
+    setEmoji(false);
+    field.focus();
+    if (next.length > field.maxLength) {
+      setError('Shorten your message to fit this emoji.');
+      return;
+    }
+    setError('');
+    setDraft(next);
+    requestAnimationFrame(() => field.setSelectionRange(start + value.length, start + value.length));
+  }
+
   const mounted = useRef(true);
   const sendLock = useRef(false);
   const nearBottom = useRef(true);
@@ -234,8 +282,15 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
     <footer className="chat-composer">
       {variant === 'lister' && <div className="lister-quick-replies"><p>Quick replies</p>{['Yes, the property is available.', 'Would you like to schedule an inspection?', 'Here are the rental details.'].map(reply => <button key={reply} disabled={!identity || sending} onClick={() => { setDraft(reply); input.current?.focus(); }}>{reply}</button>)}</div>}
       {(error || loadError || keyError) && <p className="chat-error" role="alert">{error || loadError || keyError}{loadError && <button onClick={() => setRetry(value => value + 1)}>Retry loading</button>}</p>}
-      {emoji && <div className="chat-emoji" aria-label="Choose an emoji">{['😊', '👋', '👍', '🏠', '🙏', '❤️'].map(value => <button key={value} aria-label={`Insert ${value}`} disabled={sending} onClick={() => { setDraft(text => `${text}${value}`.slice(0, 4000)); setEmoji(false); input.current?.focus(); }}>{value}</button>)}<button aria-label="Close emoji picker" onClick={() => setEmoji(false)}><X size={16} /></button></div>}
-      <form onSubmit={event => { event.preventDefault(); void send(); }}><div className="chat-compose-input"><button type="button" aria-label="Choose emoji" aria-expanded={emoji} disabled={!identity} onClick={() => setEmoji(value => !value)}><Smile size={22} /></button><textarea ref={input} rows={1} aria-label="Message" placeholder="Type in your message…" value={draft} maxLength={4000} disabled={!identity || sending} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} /><button type="button" disabled aria-label="Attachments unavailable" title="Attachments are not available yet"><Paperclip size={22} /></button></div><button className="chat-send" aria-label={sending ? 'Sending message' : 'Send message'} disabled={!identity || sending || !draft.trim()}>{variant === 'lister' ? 'Send' : <SendHorizontal size={23} fill="currentColor" />}</button></form>
+      {emoji && <div ref={picker} className="chat-emoji" role="dialog" aria-label="Choose an emoji">
+        <EmojiPicker
+          width="100%" height="100%" emojiStyle="native" colorScheme="light"
+          suggestedEmojisMode="frequent" previewConfig={{ showPreview: false }}
+          autoFocusSearch={window.matchMedia('(pointer: fine)').matches}
+          onEmojiClick={choice => insertEmoji(choice.emoji)}
+        />
+      </div>}
+      <form onSubmit={event => { event.preventDefault(); void send(); }}><div className="chat-compose-input"><button type="button" ref={emojiButton} aria-label="Choose emoji" aria-haspopup="dialog" aria-expanded={emoji} disabled={!identity || sending} onClick={() => setEmoji(value => !value)}><Smile size={22} /></button><textarea ref={input} rows={1} aria-label="Message" placeholder="Type in your message…" value={draft} maxLength={4000} disabled={!identity || sending} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} /><button type="button" disabled aria-label="Attachments unavailable" title="Attachments are not available yet"><Paperclip size={22} /></button></div><button className="chat-send" aria-label={sending ? 'Sending message' : 'Send message'} disabled={!identity || sending || !draft.trim()}>{variant === 'lister' ? 'Send' : <SendHorizontal size={23} fill="currentColor" />}</button></form>
       {variant === 'lister' && <p className="lister-chat-hint">Press Enter to send · Shift + Enter for a new line</p>}
       <p className="chat-safety">Never send money or share sensitive information before verifying the person/listing.</p>
     </footer>

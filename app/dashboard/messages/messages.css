@@ -55,8 +55,23 @@
 .seeker-chat-prompt > svg { color: #787878; }
 .seeker-chat-prompt h2 { margin: 16px 0 8px; font-size: 16px; line-height: 24px; font-weight: 400; }
 .seeker-chat-prompt > p { font-size: 12px; line-height: 18px; }
-.chat-emoji { display: flex; flex-wrap: wrap; gap: 8px; position: absolute; bottom: calc(100% - 8px); left: 0; background: white; padding: 10px; border: 1px solid #ddd; border-radius: 12px; box-shadow: 0 4px 20px #0001; }
-.chat-emoji button { border: 0; background: transparent; padding: 6px; font-size: 20px; }
+.chat-emoji {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: 0;
+  width: min(360px, 100%);
+  height: min(400px, 48dvh);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 6px 24px #10103920;
+}
+.chat-emoji .EmojiPickerReact {
+  --epr-highlight-color: #000080;
+  --epr-category-icon-active-color: #000080;
+  --epr-hover-bg-color: #ebebf5;
+  --epr-focus-bg-color: #ebebf5;
+}
 .chat-pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; margin-top: auto; font-size: 12px; }
 .chat-back { display: none; }
 @media (max-width: 1250px) { .dashboard-messages { grid-template-columns: 360px minmax(0, 1fr); } .chat-conversations { padding-right: 14px; } .chat-thread { padding-right: 20px; } }
