@@ -63,7 +63,8 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [refresh, setRefresh] = useState(0);
-  const [saving, setSaving] = useState<string | null>(null);
+  const [saving, setSaving] = useState<{ kind: Kind; id: string; next: boolean } | null>(null);
+  const [bookmarkRevision, setBookmarkRevision] = useState(0);
   const [searching, setSearching] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [selected, setSelected] = useState<Selection | null>(null);
@@ -77,6 +78,8 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLElement>(null);
   const requestVersion = useRef(0);
+  const displayedKey = useRef('');
+  const syncPending = useRef(false);
 
   async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const response = await fetch(`/api/member/${path}`, { ...options, cache: 'no-store' });
@@ -101,16 +104,25 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
       : request<Dashboard>(`dashboard?${query}`, { signal: controller.signal });
     load.then(result => {
       if (requestVersion.current === version) {
+        displayedKey.current = loadKey;
         setData(result); setError('');
         const hour = new Date().getHours();
         setGreeting(hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
       }
-    }).catch(reason => { if (!controller.signal.aborted) setError(reason.message); })
-      .finally(() => { if (!controller.signal.aborted) setResolvedKey(loadKey); });
+    }).catch(reason => {
+      if (controller.signal.aborted) return;
+      if (displayedKey.current === loadKey) setActionError(reason.message);
+      else setError(reason.message);
+    })
+      .finally(() => {
+        if (controller.signal.aborted) return;
+        syncPending.current = false;
+        setResolvedKey(loadKey);
+      });
     return () => controller.abort();
     // The query includes every server-side filter; request uses only the stable router.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, loadKey, router, view]);
+  }, [query, loadKey, router, view, bookmarkRevision]);
 
   useEffect(() => {
     if (selected && !dialog.current?.open) dialog.current?.showModal();
@@ -159,17 +171,47 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
     } catch (reason) { setActionError(reason instanceof Error ? reason.message : 'Search failed. Please try again.'); }
     finally { setSearching(false); }
   }
-  function isSaved(kind: Kind, id: string) { return !!data?.saved.some(item => item.kind === kind && item.id === id); }
+  function isSaved(kind: Kind, id: string) {
+    if (saving?.kind === kind && saving.id === id) return saving.next;
+    return !!data?.saved.some(item => item.kind === kind && item.id === id);
+  }
+
   async function toggleSave(kind: Kind, id: string) {
     if (saving) return;
-    setSaving(`${kind}:${id}`); setActionError('');
-    const saved = isSaved(kind, id);
+    const next = !isSaved(kind, id);
+    const version = requestVersion.current;
+    setSaving({ kind, id, next });
+    setActionError('');
     try {
-      await request(`dashboard/saved/${kind}/${id}`, { method: saved ? 'DELETE' : 'PUT' });
-      setData(current => current ? { ...current, saved: saved ? current.saved.filter(item => item.kind !== kind || item.id !== id) : [...current.saved, { kind, id }] } : current);
-      setRefresh(value => value + 1);
-    } catch (reason) { setActionError(reason instanceof Error ? reason.message : 'Unable to save. Please try again.'); }
-    finally { setSaving(null); }
+      await request(`dashboard/saved/${kind}/${id}`, { method: next ? 'PUT' : 'DELETE' });
+      setData(current => {
+        if (!current) return current;
+        const saved = current.saved.filter(item => item.kind !== kind || item.id !== id);
+        if (next) saved.push({ kind, id });
+        if (view === 'saved' && !next && version === requestVersion.current) {
+          const key = kind === 'room' ? 'rooms' : 'roommates';
+          const page = current[key];
+          return { ...current, saved, [key]: {
+            ...page, items: page.items.filter(item => item.id !== id), total: Math.max(0, page.total - 1),
+          } };
+        }
+        if (kind !== 'room') return { ...current, saved };
+
+        const recent = current.recent_saved.filter(room => room.id !== id);
+        const room = current.rooms.items.find(item => item.id === id);
+        if (next && room) recent.unshift(room);
+        return { ...current, saved, recent_saved: recent.slice(0, 2) };
+      });
+      // Refill paginated favourites or recent rooms without replacing visible cards with skeletons.
+      if (syncPending.current || version !== requestVersion.current || view === 'saved' || (!next && view === 'home' && kind === 'room')) {
+        syncPending.current = true;
+        setBookmarkRevision(value => value + 1);
+      }
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : 'Unable to save. Please try again.');
+    } finally {
+      setSaving(null);
+    }
   }
   async function logout() {
     setLoggingOut(true); setActionError('');
