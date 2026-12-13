@@ -7,7 +7,7 @@ import Link from 'next/link';
 import '../app/dashboard/profile/profile.css';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BadgeCheck, Ban, Bell, BriefcaseBusiness, CalendarDays, Camera, CircleHelp, Clock, Heart, House, LogOut, MapPin, MessageSquare, Search, Settings, ShieldCheck, Shield, Trash2, UserRound, UsersRound, PawPrint, X } from 'lucide-react';
+import { BadgeCheck, Ban, Bell, BriefcaseBusiness, CalendarDays, Camera, LoaderCircle, CircleHelp, Clock, Heart, House, LogOut, MapPin, MessageSquare, Search, Settings, ShieldCheck, Shield, Trash2, UserRound, UsersRound, PawPrint, X } from 'lucide-react';
 
 type Preferences = { occupation?: string; budget_min?: number; budget_max?: number; preferred_location?: string; move_in_timeline?: string; sleep_schedule?: string; cleanliness?: string; noise_level?: string; smoking?: string; guests?: string; pets?: string };
 type Summary = { user: { id: string; display_name: string | null; avatar_url: string | null; email: string; bio: string | null; is_email_verified: boolean; is_profile_visible: boolean; phone_number?: string | null; lister_profile?: { lister_type: string; property_name: string; cac_number?: string | null } | null; seeker_preferences: Preferences | null }; age: number | null; completion: number; missing: string[]; activity: { saved_rooms: number; saved_roommates: number; conversations: number; recent_searches: number } };
@@ -21,7 +21,7 @@ function Card({ title, icon, section, children, action, className = '' }: { titl
 }
 function Progress({ value }: { value: number }) { return <progress max={100} value={value} aria-label="Profile strength">{value}%</progress>; }
 
-export function DashboardProfile({ onLogout, loggingOut, onNotifications, listerActivity }: { listerActivity?: { listings?: number; published?: number; views?: number }; onLogout: () => void; loggingOut: boolean; onNotifications: () => void }) {
+export function DashboardProfile({ onAvatarChange, onLogout, loggingOut, onNotifications, listerActivity }: { onAvatarChange: (url: string) => void; listerActivity?: { listings?: number; published?: number; views?: number }; onLogout: () => void; loggingOut: boolean; onNotifications: () => void }) {
   const router = useRouter();
   const [data, setData] = useState<Summary | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -29,6 +29,8 @@ export function DashboardProfile({ onLogout, loggingOut, onNotifications, lister
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [confirmation, setConfirmation] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -43,7 +45,11 @@ export function DashboardProfile({ onLogout, loggingOut, onNotifications, lister
   useEffect(() => {
     const controller = new AbortController();
     request<Summary>('users/me/profile-summary', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]) })
-      .then(value => { if (!controller.signal.aborted) { setData(value); setLoadError(''); } })
+      .then(value => {
+        if (controller.signal.aborted) return;
+        setData(current => current ? { ...current, completion: value.completion, missing: value.missing } : value);
+        setLoadError('');
+      })
       .catch(reason => { if (!controller.signal.aborted) setLoadError(reason.message); });
     return () => controller.abort();
     // request only depends on the stable router.
@@ -58,6 +64,26 @@ export function DashboardProfile({ onLogout, loggingOut, onNotifications, lister
     lock.current = true; setBusy(true); setError('');
     try { await action(); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Please try again.'); }
     finally { lock.current = false; setBusy(false); }
+  }
+  function uploadPhoto(file: File) {
+    void act(async () => {
+      if (!['image/png', 'image/jpeg'].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) {
+        throw new Error('Choose a PNG or JPG photo up to 5 MB.');
+      }
+      const body = new FormData();
+      body.set('file', file);
+      setUploading(true);
+      try {
+        const { avatar_url } = await request<{ avatar_url: string | null }>('users/me/avatar', { method: 'POST', body });
+        if (!avatar_url) throw new Error('Unable to update your photo. Please try again.');
+        setData(current => current ? { ...current, user: { ...current.user, avatar_url } } : current);
+        onAvatarChange(avatar_url);
+        // A first photo can change the server-calculated profile strength.
+        if (!data?.user.avatar_url) setAttempt(value => value + 1);
+      } finally {
+        setUploading(false);
+      }
+    });
   }
   function toggleVisibility() { void act(async () => {
     const value = await request<{ is_profile_visible: boolean }>('users/me/visibility', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ is_profile_visible: !data?.user.is_profile_visible }) });
@@ -79,7 +105,16 @@ export function DashboardProfile({ onLogout, loggingOut, onNotifications, lister
     <div className="my-profile-columns"><div className="my-profile-stack">
       <section className="my-profile-card my-profile-intro" aria-label="Your profile">
         <div className="my-profile-photo" data-asset-slot="profile-photo"><AccountPhoto url={user.avatar_url} alt="Your profile" fallback={<UserRound size={72} strokeWidth={1} />} />
-          <Link href={editUrl(listerActivity ? 'lister-profile-title' : 'profile-photo')} aria-label="Change profile photo"><Camera size={18} /></Link>
+          <input hidden ref={photoInput} type="file" accept="image/png,image/jpeg" onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = '';
+            if (file) uploadPhoto(file);
+          }} />
+          <button type="button" disabled={busy} aria-busy={uploading}
+            aria-label={uploading ? 'Uploading profile photo' : 'Change profile photo'}
+            onClick={() => photoInput.current?.click()}>
+            {uploading ? <LoaderCircle className="motion-safe:animate-spin" size={18} /> : <Camera size={18} />}
+          </button>
         </div>
         <div className="my-profile-identity"><h1>{user.display_name || 'Your account'}{user.is_email_verified && <BadgeCheck className="my-profile-verified" aria-label="Email verified" />}</h1><p>{listerActivity ? listerType : prefs.preferred_location || 'Location not specified'}</p><div className="my-profile-strength"><span>Profile Strength</span><strong>{completion}%</strong></div><Progress value={completion} /></div>
         <Edit section={editSection}/>

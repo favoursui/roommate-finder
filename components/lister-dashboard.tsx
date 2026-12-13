@@ -41,6 +41,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export function ListerDashboard({ listingId, user, initialView = 'home', initialConversation, initialParticipant, initialDraft, initialSearch = '', profileSettings, profileConversation }: { listingId?: string; profileConversation?: string; initialSearch?: string; profileSettings?: 'security' | 'account-management' | 'notifications' | 'blocked-users' | 'privacy' | 'help-support'; user: ListerAccount; initialView?: string; initialConversation?: string; initialParticipant?: string; initialDraft?: string }) {
   const router = useRouter();
+  const [updatedAvatar, setUpdatedAvatar] = useState<string>();
   const view = ['home', 'listings', 'messages', 'analytics', 'settings', 'help'].includes(initialView) ? initialView : 'home';
   const [listings, setListings] = useState<OwnedListing[] | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -134,7 +135,7 @@ export function ListerDashboard({ listingId, user, initialView = 'home', initial
         <button ref={menuButton} className="lister-menu-button" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="lister-navigation" onClick={() => setMenu(value => !value)}>{menu ? <X size={24} /> : <Menu size={24} />}</button>
         <form className="lister-search" action="/dashboard"><Search size={21} /><input type="hidden" name="view" value="listings" /><input name="search" aria-label="Search your listings" placeholder="Search listings, areas, or keywords…" value={search} onChange={event => setSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && (view === 'home' || view === 'listings')) event.preventDefault(); }} /></form>
         <button className="lister-bell" aria-label="Notifications" onClick={() => void showNotifications()}><Bell size={22} /></button>
-        <Link className="lister-account" href={href('settings')}><span className="lister-avatar"><AccountPhoto url={user.avatar_url} fallback={initials(user.display_name || 'Lister')} /></span><span><strong>{user.display_name || 'Your account'}</strong><small>{role}</small></span><ChevronDown size={17} /></Link>
+        <Link className="lister-account" href={href('settings')}><span className="lister-avatar"><AccountPhoto url={updatedAvatar ?? user.avatar_url} fallback={initials(user.display_name || 'Lister')} /></span><span><strong>{user.display_name || 'Your account'}</strong><small>{role}</small></span><ChevronDown size={17} /></Link>
       </header>
       {view === 'messages' ? profileConversation ? <main className="dashboard-profile-main"><ChatProfile conversationId={profileConversation} /></main> : <DashboardMessages variant="lister" userId={user.id} initialConversation={initialConversation} initialParticipant={initialParticipant} initialDraft={initialDraft} /> : <main className={`lister-content ${manageListings ? 'lister-management-content' : ''}`}>
         {actionError && <p className="lister-error" role="alert">{actionError}</p>}
@@ -167,7 +168,7 @@ export function ListerDashboard({ listingId, user, initialView = 'home', initial
             {conversations?.length ? conversations.map(item => { const person = item.participants.find(participant => participant.user.id !== user.id)?.user; const unread = item.participants.find(participant => participant.user.id === user.id)?.unread_count || 0; return <Link className="lister-inquiry" href={`/dashboard/messages?conversation=${item.id}`} key={item.id}><span className="lister-avatar">{initials(person?.display_name || 'Member')}</span><div><strong>{person?.display_name || 'Roommate Finder member'}</strong><p>{unread ? `${unread} unread ${unread === 1 ? 'message' : 'messages'}` : 'Open conversation'}</p><small>View encrypted messages securely in your inbox</small></div><time>{item.last_message_at ? new Date(item.last_message_at).toLocaleDateString([], { day: 'numeric', month: 'short' }) : ''}</time></Link>; }) : !conversations && !chatError ? <ConversationSkeleton /> : <p className="lister-empty">{chatError ? 'Conversations could not be loaded.' : 'No conversations yet. Messages from interested members will appear here.'}</p>}
           </section></div>}
         </>}
-        {view === 'settings' && !profileSettings && <DashboardProfile listerActivity={{ listings: listings?.length, published, views }} onLogout={logout} loggingOut={loggingOut} onNotifications={() => router.push('/dashboard/profile/notifications')} />}
+        {view === 'settings' && !profileSettings && <DashboardProfile onAvatarChange={setUpdatedAvatar} listerActivity={{ listings: listings?.length, published, views }} onLogout={logout} loggingOut={loggingOut} onNotifications={() => router.push('/dashboard/profile/notifications')} />}
         {profileSettings === 'security' && <SecuritySettings />}
         {profileSettings === 'account-management' && <AccountManagement />}
         {profileSettings === 'notifications' && <NotificationPreferences />}

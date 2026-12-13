@@ -11,7 +11,7 @@
 .my-profile-intro > .my-profile-edit { position: absolute; top: 38px; right: 20px; }
 .my-profile-photo { width: 160px; height: 160px; border: 3px solid white; background: #edf0f2; border-radius: 50%; box-shadow: 0 5px 9px #0001; position: relative; display: grid; place-items: center; flex-shrink: 0; color: #aaa; }
 .my-profile-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.my-profile-photo a { position: absolute; bottom: 18px; right: -2px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f6f6f6; color: #222; }
+.my-profile-photo button { border: 0; padding: 0; position: absolute; bottom: 18px; right: -2px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f6f6f6; color: #222; }
 .my-profile-identity { min-width: 0; flex: 1; padding-top: 6px; }
 .my-profile-identity h1 { font-size: 20px; font-weight: 750; display: flex; align-items: center; gap: 14px; margin: 0 120px 20px 0; overflow-wrap: anywhere; }
 .my-profile-identity p { font-size: 16px; margin: 0 0 16px; }
