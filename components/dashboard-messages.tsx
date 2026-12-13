@@ -155,20 +155,25 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
   const [settingsBusy, setSettingsBusy] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const optionsMenu = useRef<HTMLDivElement>(null);
+  const optionsButton = useRef<HTMLButtonElement>(null);
   const picker = useRef<HTMLDivElement>(null);
   const emojiButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!emoji) return;
+    if (!emoji && !menu) return;
+    const panel = menu ? optionsMenu : picker;
+    const trigger = menu ? optionsButton : emojiButton;
+    const setOpen = menu ? setMenu : setEmoji;
     function dismiss(event: Event) {
-      if (event.target instanceof Node && !picker.current?.contains(event.target) && !emojiButton.current?.contains(event.target)) {
-        setEmoji(false);
+      if (event.target instanceof Node && !panel.current?.contains(event.target) && !trigger.current?.contains(event.target)) {
+        setOpen(false);
       }
     }
     function escape(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setEmoji(false);
-        emojiButton.current?.focus();
+        setOpen(false);
+        trigger.current?.focus();
       }
     }
     document.addEventListener('pointerdown', dismiss);
@@ -179,7 +184,7 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
       document.removeEventListener('focusin', dismiss);
       document.removeEventListener('keydown', escape);
     };
-  }, [emoji]);
+  }, [emoji, menu]);
 
   function insertEmoji(value: string) {
     const field = input.current;
@@ -267,7 +272,7 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
   }
   return <section className="chat-thread" aria-label={`Conversation with ${name(person)}`}>
     <header className="chat-thread-header"><button className="chat-back" aria-label="Back to conversations" onClick={onBack}><ArrowLeft /></button><Link className="chat-profile-link" aria-label={`View ${name(person)}’s profile`} href={`/dashboard/messages/${conversation.id}/profile`}><Avatar person={person} /><div><strong>{name(person)}</strong><span>{person?.location || (person?.role === 'lister' ? 'Property Lister' : 'Roommate')}</span></div><Verified person={person} /></Link>
-      <div className="chat-options"><button aria-label="Conversation options" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreVertical size={21} /></button>{menu && <div className="chat-options-menu"><button disabled={settingsBusy} onClick={() => setting('is_muted', !mine?.is_muted)}>{mine?.is_muted ? 'Unmute' : 'Mute'} conversation</button><button disabled={settingsBusy} onClick={() => setting('is_pinned', !mine?.is_pinned)}>{mine?.is_pinned ? 'Unpin' : 'Pin'} conversation</button><button onClick={() => setMenu(false)}>Close menu</button></div>}</div>
+      <div className="chat-options"><button ref={optionsButton} aria-label="Conversation options" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreVertical size={21} /></button>{menu && <div ref={optionsMenu} className="chat-options-menu"><button disabled={settingsBusy} onClick={() => setting('is_muted', !mine?.is_muted)}>{mine?.is_muted ? 'Unmute' : 'Mute'} conversation</button><button disabled={settingsBusy} onClick={() => setting('is_pinned', !mine?.is_pinned)}>{mine?.is_pinned ? 'Unpin' : 'Pin'} conversation</button><button onClick={() => setMenu(false)}>Close menu</button></div>}</div>
     </header>
     {variant === 'lister' && <div className="lister-thread-actions"><button disabled={settingsBusy} onClick={() => void setting('is_archived', !mine?.is_archived)}><Archive size={16} />{mine?.is_archived ? 'Unarchive' : 'Archive'}</button><Link href={`/dashboard/messages/${conversation.id}/profile`} title="Report this user from their profile"><Flag size={16} />Report</Link><Link className="lister-chat-block" href={`/dashboard/messages/${conversation.id}/profile`} title="Block this user from their profile"><Ban size={16} />Block</Link></div>}
     <div className="chat-history" ref={scroll} onScroll={() => { const el = scroll.current!; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} aria-label="Message history">
