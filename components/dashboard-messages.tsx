@@ -27,9 +27,11 @@ const time = (date: string) => new Date(date).toLocaleTimeString([], { hour: 'nu
 function day(date: string) { const value = new Date(date); return value.toDateString() === new Date().toDateString() ? 'Today' : value.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }); }
 function Avatar({ person }: { person?: Person }) {
   const src = person?.avatar_url;
-  return <span className="chat-avatar" data-asset-slot="profile-image">{src && (/^https?:\/\//i.test(src) || /^\/(?!\/)/.test(src)) &&
+  return <span className="chat-avatar" data-asset-slot="profile-image">
+    <span aria-hidden="true">{Array.from(name(person).trim())[0]?.toUpperCase()}</span>
+    {src && (/^https?:\/\//i.test(src) || /^\/(?!\/)/.test(src)) &&
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}</span>;
+    <img key={src} src={src} alt="" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}</span>;
 }
 function Verified({ person }: { person?: Person }) { return person?.is_phone_verified ? <BadgeCheck className="chat-verified" size={18} aria-label="Phone verified" /> : null; }
 async function textOf(message: Message, user: string, identity: ChatIdentity | null) {
@@ -120,8 +122,11 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
         const person = item.participants.find(p => p.user.id !== userId)?.user;
         const unread = item.participants.find(p => p.user.id === userId)?.unread_count || 0;
         return <button className={`chat-conversation ${item.id === active ? 'is-selected' : ''}`} key={item.id} aria-pressed={item.id === active} onClick={() => setActive(item.id)}>
-          <span className="chat-conversation-top"><Avatar person={person} /><strong>{name(person)}</strong><Verified person={person} /><time>{item.last_message_at ? time(item.last_message_at) : ''}</time>{unread > 0 && <span className="chat-unread" aria-label={`${unread} unread messages`}>{variant === 'lister' ? unread : null}</span>}</span>
+          <Avatar person={person} />
+          <span className="chat-conversation-top"><strong>{name(person)}</strong><Verified person={person} /></span>
+          <time>{item.last_message_at ? time(item.last_message_at) : ''}</time>
           <span className="chat-preview">{item.preview}</span>
+          {unread > 0 && <span className="chat-unread" aria-label={`${unread} unread messages`}>{variant === 'lister' ? unread : null}</span>}
         </button>;
       }) : <p className="chat-empty">{search || category !== 'all' ? 'No conversations match your search.' : 'No conversations yet. Messages from roommates and listers will appear here.'}</p>}</div>}
       {feed && feed.pages > 1 && <nav className="chat-pagination" aria-label="Conversation pages"><button disabled={page <= 1} onClick={() => { setPage(value => value - 1); setActive(null); }}>Previous</button><span>{page} / {feed.pages}</span><button disabled={page >= feed.pages} onClick={() => { setPage(value => value + 1); setActive(null); }}>Next</button></nav>}
