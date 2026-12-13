@@ -1,6 +1,6 @@
 'use client';
 
-import { AccountPhoto } from './account-photo';
+import { DashboardAvatar } from './account-photo';
 
 import { PropertySkeleton } from './page-skeletons';
 import Link from 'next/link';
@@ -135,7 +135,7 @@ export function ListerDashboard({ listingId, user, initialView = 'home', initial
         <button ref={menuButton} className="lister-menu-button" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="lister-navigation" onClick={() => setMenu(value => !value)}>{menu ? <X size={24} /> : <Menu size={24} />}</button>
         <form className="lister-search" action="/dashboard"><Search size={21} /><input type="hidden" name="view" value="listings" /><input name="search" aria-label="Search your listings" placeholder="Search listings, areas, or keywords…" value={search} onChange={event => setSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && (view === 'home' || view === 'listings')) event.preventDefault(); }} /></form>
         <button className="lister-bell" aria-label="Notifications" onClick={() => void showNotifications()}><Bell size={22} /></button>
-        <Link className="lister-account" href={href('settings')}><span className="lister-avatar"><AccountPhoto url={updatedAvatar ?? user.avatar_url} fallback={initials(user.display_name || 'Lister')} /></span><span><strong>{user.display_name || 'Your account'}</strong><small>{role}</small></span><ChevronDown size={17} /></Link>
+        <Link className="lister-account" href={href('settings')}><DashboardAvatar variant="lister" url={updatedAvatar ?? user.avatar_url} name={user.display_name || 'Lister'} /><span><strong>{user.display_name || 'Your account'}</strong><small>{role}</small></span><ChevronDown size={17} /></Link>
       </header>
       {view === 'messages' ? profileConversation ? <main className="dashboard-profile-main"><ChatProfile conversationId={profileConversation} /></main> : <DashboardMessages variant="lister" userId={user.id} initialConversation={initialConversation} initialParticipant={initialParticipant} initialDraft={initialDraft} /> : <main className={`lister-content ${manageListings ? 'lister-management-content' : ''}`}>
         {actionError && <p className="lister-error" role="alert">{actionError}</p>}

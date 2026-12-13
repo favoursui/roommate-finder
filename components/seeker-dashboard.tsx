@@ -1,6 +1,6 @@
 'use client';
 
-import { AccountPhoto } from './account-photo';
+import { DashboardAvatar } from './account-photo';
 
 import { CardGridSkeleton, InboxSkeleton, ProfileSkeleton } from './page-skeletons';
 import { ConversationSkeleton } from './dashboard-skeleton';
@@ -241,7 +241,6 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
       onViewDetails={() => setSelected({ kind: 'room', item: room })} saveAction={view === 'saved' ? 'remove' : 'toggle'} saved={isSaved('room', room.id)} saving={!!saving} onToggleSave={() => toggleSave('room', room.id)} />;
   }
   const fullName = data?.user.display_name || 'Your account';
-  const initials = fullName.split(/\s+/).slice(0, 2).map(name => name[0]).join('').toUpperCase();
   const location = data?.user.seeker_preferences?.preferred_location;
   const sectionTitle = view === 'saved' ? 'Saved favourites' : view === 'matches' ? 'Your roommate matches' : view === 'browse' ? 'Search results' : 'Recommended for you';
 
@@ -265,7 +264,7 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
         <span className="dashboard-header-title">Dashboard</span>
         <div className="dashboard-account"><span className="dashboard-location"><MapPin size={16} />{location || 'Set your location'}</span>
           <button className="dashboard-bell" aria-label="Notifications" onClick={() => showNotifications()}><Bell size={20} /></button>
-          <Link href="/dashboard/profile" className="dashboard-user"><span className="dashboard-avatar"><AccountPhoto url={updatedAvatar ?? data?.user.avatar_url} fallback={data ? initials : '…'} /></span><span>{fullName}</span></Link>
+          <Link href="/dashboard/profile" className="dashboard-user"><DashboardAvatar variant="seeker" url={updatedAvatar ?? data?.user.avatar_url} name={data ? fullName : '…'} /><span>{fullName}</span></Link>
         </div>
       </header>
       <main className={`dashboard-main ${view === 'profile' ? (profileSettings ? 'dashboard-notification-preferences' : 'dashboard-own-profile') : view === 'browse' ? 'dashboard-browse' : view === 'saved' ? 'dashboard-saved' : view === 'messages' ? (profileConversation ? 'dashboard-profile-main' : 'dashboard-messages-main') : ''}`} >

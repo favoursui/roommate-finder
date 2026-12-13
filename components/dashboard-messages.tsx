@@ -1,5 +1,6 @@
 'use client';
 
+import { DashboardAvatar } from './account-photo';
 import { ConversationSkeleton } from './dashboard-skeleton';
 import { MessageBubblesSkeleton, ThreadSkeleton } from './page-skeletons';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -25,12 +26,6 @@ class ChatError extends Error { constructor(message: string, public status: numb
 const name = (person?: Person) => person?.display_name || 'Roommate Finder member';
 const time = (date: string) => new Date(date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function day(date: string) { const value = new Date(date); return value.toDateString() === new Date().toDateString() ? 'Today' : value.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }); }
-function Avatar({ person }: { person?: Person }) {
-  const src = person?.avatar_url;
-  return <span className="chat-avatar" data-asset-slot="profile-image">{src && (/^https?:\/\//i.test(src) || /^\/(?!\/)/.test(src)) &&
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}</span>;
-}
 function Verified({ person }: { person?: Person }) { return person?.is_phone_verified ? <BadgeCheck className="chat-verified" size={18} aria-label="Phone verified" /> : null; }
 async function textOf(message: Message, user: string, identity: ChatIdentity | null) {
   if (message.message_type !== 'text') return 'Attachment';
@@ -120,7 +115,7 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
         const person = item.participants.find(p => p.user.id !== userId)?.user;
         const unread = item.participants.find(p => p.user.id === userId)?.unread_count || 0;
         return <button className={`chat-conversation ${item.id === active ? 'is-selected' : ''}`} key={item.id} aria-pressed={item.id === active} onClick={() => setActive(item.id)}>
-          <Avatar person={person} />
+          <DashboardAvatar chat variant={variant} url={person?.avatar_url} name={name(person)} />
           <span className="chat-conversation-top"><strong>{name(person)}</strong><Verified person={person} /></span>
           <time>{item.last_message_at ? time(item.last_message_at) : ''}</time>
           <span className="chat-preview">{item.preview}</span>
@@ -274,7 +269,7 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
     finally { if (mounted.current) setSettingsBusy(false); }
   }
   return <section className="chat-thread" aria-label={`Conversation with ${name(person)}`}>
-    <header className="chat-thread-header"><button className="chat-back" aria-label="Back to conversations" onClick={onBack}><ArrowLeft /></button><Link className="chat-profile-link" aria-label={`View ${name(person)}’s profile`} href={`/dashboard/messages/${conversation.id}/profile`}><Avatar person={person} /><div><strong>{name(person)}</strong><span>{person?.location || (person?.role === 'lister' ? 'Property Lister' : 'Roommate')}</span></div><Verified person={person} /></Link>
+    <header className="chat-thread-header"><button className="chat-back" aria-label="Back to conversations" onClick={onBack}><ArrowLeft /></button><Link className="chat-profile-link" aria-label={`View ${name(person)}’s profile`} href={`/dashboard/messages/${conversation.id}/profile`}><DashboardAvatar chat variant={variant} url={person?.avatar_url} name={name(person)} /><div><strong>{name(person)}</strong><span>{person?.location || (person?.role === 'lister' ? 'Property Lister' : 'Roommate')}</span></div><Verified person={person} /></Link>
       <div className="chat-options"><button ref={optionsButton} aria-label="Conversation options" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreVertical size={21} /></button>{menu && <div ref={optionsMenu} className="chat-options-menu"><button disabled={settingsBusy} onClick={() => setting('is_muted', !mine?.is_muted)}>{mine?.is_muted ? 'Unmute' : 'Mute'} conversation</button><button disabled={settingsBusy} onClick={() => setting('is_pinned', !mine?.is_pinned)}>{mine?.is_pinned ? 'Unpin' : 'Pin'} conversation</button><button onClick={() => setMenu(false)}>Close menu</button></div>}</div>
     </header>
     {variant === 'lister' && <div className="lister-thread-actions"><button disabled={settingsBusy} onClick={() => void setting('is_archived', !mine?.is_archived)}><Archive size={16} />{mine?.is_archived ? 'Unarchive' : 'Archive'}</button><Link href={`/dashboard/messages/${conversation.id}/profile`} title="Report this user from their profile"><Flag size={16} />Report</Link><Link className="lister-chat-block" href={`/dashboard/messages/${conversation.id}/profile`} title="Block this user from their profile"><Ban size={16} />Block</Link></div>}

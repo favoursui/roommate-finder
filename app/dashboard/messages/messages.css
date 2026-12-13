@@ -27,9 +27,9 @@
 .chat-inbox .dashboard-skeleton--avatar { width: 48px; height: 48px; }
 .chat-conversation:hover, .chat-conversation.is-selected { background: #eeeef6; border-radius: 6px 6px 0 0; }
 .chat-conversation-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.chat-avatar { display: block; height: 32px; width: 32px; flex: 0 0 32px; border-radius: 50%; background: #e5e7eb; overflow: hidden; }
+.chat-thread-header .chat-avatar { height: 32px; width: 32px; }
 .chat-conversation .chat-avatar { grid-row: 1 / 3; width: 48px; height: 48px; }
-.chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.chat-avatar:has(img) { display: block; background: #e5e7eb; overflow: hidden; }
 .chat-conversation strong { font-size: 16px; font-weight: 600; line-height: 22px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-verified { color: white; fill: #ffca00; flex-shrink: 0; }
 .chat-conversation time { justify-self: end; color: #626773; font-size: 12px; white-space: nowrap; }
