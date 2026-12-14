@@ -336,7 +336,6 @@ function ChatThread({
         </button>
       </form>
       {variant === 'lister' && <p className="lister-chat-hint">Press Enter to send · Shift + Enter for a new line</p>}
-      <p className="chat-safety">Never send money or share sensitive information before verifying the person/listing.</p>
     </footer>
   </section>;
 }
