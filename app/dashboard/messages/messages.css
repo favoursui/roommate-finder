@@ -108,7 +108,7 @@
 .chat-profile-link > div { min-width: 0; }
 
 @media (min-width: 761px) {
-  .seeker-messages-page .chat-inbox { margin-left: calc(2px - var(--rail-gap)); padding-left: 0; }
+  .seeker-messages-page .chat-inbox { margin-left: calc(6px - var(--rail-gap)); padding-left: 0; }
 }
 .seeker-messages-page .chat-inbox h1 { font-size: 18px; }
 .seeker-messages-page .chat-search input::placeholder,
@@ -124,7 +124,7 @@
 
 .lister-messages-page { padding: 32px; }
 @media (min-width: 901px) {
-  .lister-messages-page { margin-left: calc(2px - var(--rail-gap)); padding-left: 0; }
+  .lister-messages-page { margin-left: calc(6px - var(--rail-gap)); padding-left: 0; }
 }
 .lister-messages-heading { margin-bottom: 24px; }
 .lister-messages-heading h1 { font-size: 25px; font-weight: 750; margin-bottom: 6px; }
