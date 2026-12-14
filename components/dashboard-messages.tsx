@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile } from 'lucide-react';
+import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, Smile } from 'lucide-react';
 import { ChatDeviceLink } from './chat-device-link';
 import { LinkRequired, recipientKeys, type KeyDirectory, decryptMessage, encryptMessage, prepareIdentity, type ChatIdentity } from './chat-crypto';
 
@@ -325,7 +325,16 @@ function ChatThread({
           onEmojiClick={choice => insertEmoji(choice.emoji)}
         />
       </div>}
-      <form onSubmit={event => { event.preventDefault(); void send(); }}><div className="chat-compose-input"><button type="button" ref={emojiButton} aria-label="Choose emoji" aria-haspopup="dialog" aria-expanded={emoji} disabled={!identity || sending} onClick={() => setEmoji(value => !value)}><Smile size={22} /></button><textarea ref={input} rows={1} aria-label="Message" placeholder="Type in your message…" value={draft} maxLength={4000} disabled={!identity || sending} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} /><button type="button" disabled aria-label="Attachments unavailable" title="Attachments are not available yet"><Paperclip size={22} /></button></div><button className="chat-send" aria-label={sending ? 'Sending message' : 'Send message'} disabled={!identity || sending || !draft.trim()}>{variant === 'lister' ? 'Send' : <SendHorizontal size={23} fill="currentColor" />}</button></form>
+      <form onSubmit={event => { event.preventDefault(); void send(); }}><div className="chat-compose-input"><button type="button" ref={emojiButton} aria-label="Choose emoji" aria-haspopup="dialog" aria-expanded={emoji} disabled={!identity || sending} onClick={() => setEmoji(value => !value)}><Smile size={22} /></button><textarea ref={input} rows={1} aria-label="Message" placeholder="Type in your message…" value={draft} maxLength={4000} disabled={!identity || sending} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} /><button type="button" disabled aria-label="Attachments unavailable" title="Attachments are not available yet"><Paperclip size={22} /></button></div>
+        <button className="chat-send" aria-label={sending ? 'Sending message' : 'Send message'} disabled={!identity || sending || !draft.trim()}>
+          {variant === 'lister' ? 'Send' : (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-send preview-icon" aria-hidden="true">
+              <path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />
+              <path d="M20.7 3.3 9.34 14.66" />
+            </svg>
+          )}
+        </button>
+      </form>
       {variant === 'lister' && <p className="lister-chat-hint">Press Enter to send · Shift + Enter for a new line</p>}
       <p className="chat-safety">Never send money or share sensitive information before verifying the person/listing.</p>
     </footer>
