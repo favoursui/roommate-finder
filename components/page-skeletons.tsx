@@ -70,7 +70,19 @@ export function BlockedUsersSkeleton() {
 }
 
 export function InboxSkeleton({ lister = false }: { lister?: boolean }) {
-  return <div className={lister ? 'lister-messages-page' : 'seeker-messages-page'}>{lister && <header className="lister-messages-heading"><Skeleton variant="heading" /><Skeleton /></header>}<div className="dashboard-messages"><section className="chat-inbox"><div className="skeleton-panel-lines"><Skeleton variant="heading" /><Skeleton /><span className="skeleton-field skeleton-surface" /></div><ConversationSkeleton /></section><section className="chat-no-selection"><MessageBubblesSkeleton /></section></div></div>;
+  return <div className={lister ? 'lister-messages-page' : 'seeker-messages-page'}>
+    {lister && <header className="lister-messages-heading"><Skeleton variant="heading" /><Skeleton /></header>}
+    <div className="dashboard-messages">
+      <section className="chat-inbox">
+        {lister ? <div className="skeleton-panel-lines"><Skeleton variant="heading" /><Skeleton /><span className="skeleton-field skeleton-surface" /></div> : <>
+          <div className="chat-search"><Skeleton /></div>
+          <div className="chat-tabs"><Skeleton variant="short" /></div>
+        </>}
+        <ConversationSkeleton />
+      </section>
+      <section className="chat-no-selection"><MessageBubblesSkeleton /></section>
+    </div>
+  </div>;
 }
 
 export function SettingsSkeleton({ groups, controls = true, label }: { groups: readonly number[]; controls?: boolean; label: string }) {

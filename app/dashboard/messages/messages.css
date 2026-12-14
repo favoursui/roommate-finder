@@ -1,8 +1,6 @@
 .dashboard-messages-main { padding: 0; max-width: none; }
 .dashboard-messages { display: grid; grid-template-columns: 448px minmax(0, 1fr); height: calc(100dvh - 78px); min-height: 540px; }
 .chat-inbox { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 30px var(--rail-gap, 12px) 20px 0; }
-.chat-inbox h1 { font-size: 20px; font-weight: 400; line-height: 1.5; margin: 0 0 8px; }
-.chat-description { margin: 0 20px 18px 0; font-size: 14px; line-height: 1.5; }
 .chat-search { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; min-height: 48px; background: white; border-radius: 12px; }
 .chat-search input { min-width: 0; width: 100%; border: 0; background: transparent; box-shadow: none; padding: 10px 0; font-size: 14px; }
 .chat-search svg { flex-shrink: 0; }
@@ -106,7 +104,6 @@
 .chat-profile-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .chat-profile-link > div { min-width: 0; }
 
-.seeker-messages-page .chat-inbox h1 { font-size: 18px; }
 .seeker-messages-page .chat-search input::placeholder,
 .seeker-messages-page .chat-compose-input textarea::placeholder { color: #262626; opacity: 1; }
 .seeker-messages-page .chat-conversation.is-selected { background: transparent; }
