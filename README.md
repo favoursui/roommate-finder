@@ -36,16 +36,17 @@ Brand logos and decorative photographs remain reserved per the owner's request.
 Listing photographs now come from actual uploaded listing images when available.
 `data-asset-slot` marks their slots. Add the brand logo to `LogoSlot` in
 `components/auth-shell.tsx` (177.37 × 98), and pass an image URL to `RoomCard`
-(408 × 256 photo area). Role icons still have reserved slots. The Google button
+(responsive photo area). Role icons still have reserved slots. The Google button
 uses the original Google SVG from Figma, stored locally at `public/icons/google.svg`.
 The card uses the original Figma location SVG; password controls use Lucide icons.
 Common spelling mistakes in button/account copy were corrected.
 
 The landing page uses original Figma SVG icons stored in `public/icons/landing/`.
-Its logo, hero, and footer avatar slots remain reserved. `RoomCard` retains the
-408 × 705 desktop layout and 408 × 256 image slot, colours, fonts, spacing, and
-amenity chips from frame `1226:11520`. Long titles, locations, owner names, and
-amenities are truncated on the card; View Details shows their full values.
+Its logo, hero, and footer avatar slots remain reserved. The landing page and
+dashboard share compact room and roommate cards. A full desktop row holds four
+cards. Photos use a responsive crop between 148 and 196 pixels tall. Long titles,
+locations, owner names and amenities are truncated on the card. View Details
+shows their full values.
 Missing/broken photos leave the reserved image area blank.
 
 `components/landing-data.ts` contains explanatory copy and the design's planned pricing.
@@ -221,8 +222,9 @@ API responses are mocked in browser tests; tests send no real email.
 ## Seeker dashboard
 
 `/dashboard` uses the provided dashboard screenshot: navy sidebar, header, search,
-roommate/room cards, activity and conditional profile-completion prompt. The desktop
-grid has three columns and adapts to two/one; mobile navigation has a hamburger.
+roommate/room cards, activity and conditional profile-completion prompt. The results
+grid fits up to four cards per row and adapts to the available width. The
+activity section keeps its three desktop columns.
 Logo and missing photo areas remain reserved. There are no sample profiles, rooms
 or fabricated counts in the production dashboard.
 
@@ -246,7 +248,7 @@ requested `.gitignore` rules; include tests explicitly if committing them.
 ### Dashboard Browse
 
 `/dashboard/browse` (also available from Browse in the sidebar) follows the supplied
-Browse screenshot: inset lavender filters, Rooms/Roommates controls, and six cards
+Browse screenshot: inset lavender filters, Rooms/Roommates controls, and eight cards
 per page in each section. Missing images and the logo stay reserved.
 
 Rooms supports city/area, monthly price range, property type, comma-separated
@@ -264,7 +266,7 @@ Validation: `tests/dashboard-browse.spec.ts` and `../backend/tests/test_dashboar
 ### Dashboard Saved
 
 `/dashboard/saved` shows the account's saved rooms and roommates in separate tabs,
-with live counts, nine cards per page and the reference's three-column desktop grid.
+with live counts and up to twelve cards per page.
 The sort menu supports recently/oldest saved and ascending/descending monthly price
 (or minimum monthly budget for roommates). Trash buttons remove bookmarks only;
 failed requests keep cards visible and show an error. Removing the last item on a

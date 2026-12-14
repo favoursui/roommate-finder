@@ -1,5 +1,6 @@
 'use client';
 
+import { cardPageSize } from './card-grid';
 import { DashboardAvatar } from './account-photo';
 
 import { CardGridSkeleton, InboxSkeleton, ProfileSkeleton } from './page-skeletons';
@@ -90,8 +91,9 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
     return result;
   }
 
+  const pageSize = cardPageSize(view);
   const queryParams = new URLSearchParams({ city: applied.city, area: applied.area, room_page: String(pages.room), roommate_page: String(pages.roommate),
-    page_size: view === 'home' ? '3' : view === 'browse' ? '6' : '9', mode: view === 'saved' ? 'saved' : view === 'matches' ? 'matches' : 'all' });
+    page_size: String(pageSize), mode: view === 'saved' ? 'saved' : view === 'matches' ? 'matches' : 'all' });
   if (view === 'browse' && appliedBrowse) browseQuery(appliedBrowse).forEach((value, key) => queryParams.set(key, value));
   if (view === 'saved') queryParams.set('saved_sort', savedSort);
   const query = queryParams.toString();
@@ -294,8 +296,8 @@ export function SeekerDashboard({ initialView = 'home', initialParticipant, init
         <section className={`dashboard-recommendations ${view === 'browse' && (appliedBrowse?.kind || browse.kind) === 'roommate' ? 'browse-roommates-first' : ''}`} aria-label={sectionTitle} aria-busy={loading}>
           {view !== 'browse' && view !== 'saved' && <div className="dashboard-section-heading"><h2>{sectionTitle}</h2>{view === 'home' && <button onClick={() => navigate('browse')}>View all recommendations</button>}{view !== 'home' && <button onClick={() => navigate('home')}>Back to home</button>}</div>}
           {error && !loading ? <div className="dashboard-empty" role="alert"><p>{error}</p><button onClick={() => setRefresh(value => value + 1)}>Try again</button></div> : loading ? <>
-            {(view !== 'saved' || savedKind === 'roommate') && <section className="dashboard-card-section dashboard-roommates">{view !== 'saved' && <h3>Roommates for you</h3>}<CardGridSkeleton kind="roommate" /></section>}
-            {(view === 'home' || view === 'browse' || (view === 'saved' && savedKind === 'room')) && <section className="dashboard-card-section dashboard-rooms">{view !== 'saved' && <h3>Rooms for you</h3>}<CardGridSkeleton kind="room" /></section>}
+            {(view !== 'saved' || savedKind === 'roommate') && <section className="dashboard-card-section dashboard-roommates">{view !== 'saved' && <h3>Roommates for you</h3>}<CardGridSkeleton count={pageSize} kind="roommate" /></section>}
+            {(view === 'home' || view === 'browse' || (view === 'saved' && savedKind === 'room')) && <section className="dashboard-card-section dashboard-rooms">{view !== 'saved' && <h3>Rooms for you</h3>}<CardGridSkeleton count={pageSize} kind="room" /></section>}
           </> : data && <>
             {(view !== 'saved' || savedKind === 'roommate') && <section className="dashboard-card-section dashboard-roommates">{view !== 'saved' && <h3>Roommates for you</h3>}
               {data.roommates.items.length ? <div className="dashboard-grid">{data.roommates.items.map(person => { const allTraits = traits(person); return <RoommateCard key={person.id} name={personName(person)} occupation={person.preferences.occupation || ''}

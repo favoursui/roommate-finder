@@ -1,5 +1,6 @@
 'use client';
 
+import { CARDS_PER_ROW } from './card-grid';
 import { CardGridSkeleton } from './page-skeletons';
 import { useEffect, useRef, useState } from 'react';
 import { money, UpfrontCost, type RentalTerms } from './listing-pricing-fields';
@@ -54,7 +55,7 @@ export function ListingFeed({ filters }: { filters: ListingFilters | null }) {
   const [result, setResult] = useState<{ key: string; data?: Feed; error?: string } | null>(null);
   const [selected, setSelected] = useState<PublicListing | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const params = new URLSearchParams({ page: String(page), page_size: '3' });
+  const params = new URLSearchParams({ page: String(page), page_size: String(CARDS_PER_ROW) });
   if (filters?.city.trim()) params.set('city', filters.city.trim());
   if (filters?.area.trim()) params.set('area', filters.area.trim());
   if (filters?.kind) params.set('property_type', filters.kind);

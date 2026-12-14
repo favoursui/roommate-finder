@@ -50,31 +50,12 @@
 .dashboard-section-heading button { border: 0; background: transparent; color: #252245; padding: 4px 0; font-size: 16px; }
 .dashboard-card-section + .dashboard-card-section { margin-top: 78px; }
 .dashboard-card-section > h3 { font-size: 14px; font-weight: 650; margin: 0 0 30px; }
-.dashboard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.seeker-dashboard :is(.room-card, .roommate-card) { width: 100%; min-width: 0; min-height: 636px; background: white; border: 1px solid #ececec; border-radius: 22px; box-shadow: 0 2px 1px #00000026; overflow: hidden; display: flex; flex-direction: column; }
-.seeker-dashboard .room-image-slot { position: relative; height: 256px; aspect-ratio: auto; width: 100%; flex-shrink: 0; background: #edf0f2; }
-.seeker-dashboard .room-image-slot img { width: 100%; height: 100%; object-fit: cover; }
-.seeker-dashboard .card-save { position: absolute; top: 28px; right: 16px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #343b3b; }
+.seeker-dashboard :is(.room-card, .roommate-card) { border: 1px solid #ececec; box-shadow: 0 2px 1px #00000026; }
+.seeker-dashboard .room-image-slot { background: #edf0f2; }
+.seeker-dashboard .card-save { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #343b3b; }
 .seeker-dashboard .card-save[aria-pressed='true'] { color: var(--dashboard-blue); }
-.seeker-dashboard :is(.room-content, .roommate-content) { flex: 1; display: flex; flex-direction: column; padding: 20px 14px 28px; gap: 0; }
-.seeker-dashboard .roommate-name { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-.seeker-dashboard .roommate-name h3 { font-size: 14px; line-height: 1.5; font-weight: 500; margin: 0; }
-.seeker-dashboard .roommate-name > span { font-size: 12px; text-align: right; overflow-wrap: anywhere; }
-.seeker-dashboard .roommate-intent { font-size: 12px; margin: 0 0 14px; }
-.seeker-dashboard :is(.room-location, .roommate-location, .roommate-move) { font-size: 12px; display: flex; gap: 6px; align-items: center; margin: 0 0 16px; line-height: 1.5; min-height: 0; }
-.seeker-dashboard :is(.room-location, .roommate-location, .roommate-move) img { width: 15px; height: 16px; flex-shrink: 0; }
-.seeker-dashboard :is(.room-price, .roommate-budget) { font-size: 14px; font-weight: 700; color: #21b55c; margin: 0 0 16px; line-height: 1.5; }
-.seeker-dashboard :is(.room-amenities, .roommate-traits) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; min-height: 24px; }
-.seeker-dashboard :is(.room-amenities, .roommate-traits) span { font-size: 11px; line-height: 1.4; background: #e5e5e5; border: 1px solid #c8c8c8; box-shadow: 0 1px 2px #00000015; border-radius: 4px; padding: 3px 6px; color: #333; }
-.seeker-dashboard .room-amenities span { min-width: 0; min-height: 24px; }
-.seeker-dashboard .roommate-divider { width: 100%; height: 1px; object-fit: cover; margin-bottom: 20px; }
-.seeker-dashboard .roommate-updated { font-size: 12px; margin: 0 0 26px; }
-.seeker-dashboard :is(.room-card, .roommate-card) .primary-button { width: 245px; max-width: calc(100% - 40px); min-height: 48px; font-size: 16px; padding: 12px; border-radius: 20px; align-self: center; margin-top: auto; }
-.seeker-dashboard .room-status { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 12px; margin-bottom: 16px; }
-.seeker-dashboard .availability { font-size: 14px; background: #d9f3e6; color: #20af5c; padding: 3px 18px; border-radius: 10px; }
-.seeker-dashboard .room-content h2 { font-size: 18px; font-weight: 500; margin: 0 0 20px; line-height: 1.5; min-height: 0; }
-.seeker-dashboard .room-content hr { width: 100%; border: 0; border-top: 1px solid #c9c9c9; margin: 0 0 20px; }
-.seeker-dashboard .room-owner { font-size: 16px; margin: 0 0 22px; line-height: 1.5; min-height: 0; }
+.seeker-dashboard :is(.room-price, .roommate-budget) { color: #21b55c; }
+.seeker-dashboard .availability { background: #d9f3e6; color: #20af5c; }
 .dashboard-empty { padding: 44px 24px; text-align: center; background: white; border: 1px solid #eee; border-radius: 20px; color: #666; }
 .dashboard-empty > svg { margin: 0 auto 12px; color: #999; }
 .dashboard-empty button, .dashboard-pagination button { border: 1px solid #ddd; padding: 8px 16px; border-radius: 16px; background: white; color: var(--dashboard-blue); }
@@ -83,6 +64,7 @@
 .dashboard-loading .dashboard-grid { margin-top: 24px; }
 .dashboard-pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
 .dashboard-activity { margin-top: 90px; }
+.dashboard-activity .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .dashboard-activity > h2 { margin-bottom: 16px; }
 .dashboard-activity article { border-radius: 20px; border: 1px solid #e9e9e9; padding: 20px 18px; background: white; min-height: 190px; }
 .dashboard-activity h3 { font-size: 16px; font-weight: 500; margin: 0 0 16px; }
@@ -124,7 +106,7 @@
   .dashboard-sidebar { width: 210px; padding: 20px 16px; }
   .dashboard-body { margin-left: 210px; }
   .dashboard-main { padding: 22px 24px 60px; }
-  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .dashboard-activity .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   .dashboard-search { grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px; }
   .dashboard-search .primary-button { justify-self: end; }
   .dashboard-complete { flex-wrap: wrap; }
@@ -156,13 +138,12 @@
   .dashboard-complete p { font-size: 12px; line-height: 1.6; }
 }
 @media (max-width: 560px) {
-  .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .dashboard-activity .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .dashboard-activity .dashboard-grid > article:last-child { grid-column: auto; }
   .dashboard-search { gap: 20px 16px; margin-top: 24px; padding: 20px 16px; }
   .dashboard-search label > span:first-child { font-size: 9px; }
   .seeker-dashboard .dashboard-search .primary-button { font-size: 14px; padding: 12px; gap: 6px; }
   .dashboard-search label:nth-child(3) { min-width: 0; }
-  .seeker-dashboard :is(.room-card, .roommate-card) { min-height: 610px; }
   .dashboard-activity article { min-height: 160px; }
 }
 @media (prefers-reduced-motion: reduce) { .dashboard-sidebar { transition: none; } }
@@ -200,7 +181,6 @@
 .dashboard-browse .dashboard-roommates { order: 1; }
 .dashboard-browse .browse-roommates-first .dashboard-roommates { order: -1; }
 .dashboard-browse .dashboard-card-section > h3 { margin-bottom: 30px; }
-.dashboard-browse .dashboard-grid { row-gap: 40px; }
 @media (max-width: 1000px) {
   .browse-panel-heading { align-items: flex-start; gap: 12px; }
   .browse-panel-heading h1 { font-size: 16px; }
@@ -238,7 +218,6 @@
 .dashboard-saved-sort svg { flex-shrink: 0; }
 .dashboard-saved-sort select { min-width: 0; max-width: 165px; padding: 0; border: 0; background: transparent; color: inherit; font-size: 12px; cursor: pointer; }
 .dashboard-saved .dashboard-recommendations { margin-top: 0; }
-.dashboard-saved .dashboard-grid { row-gap: 40px; }
 @media (max-width: 760px) {
   .dashboard-saved-heading { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
   .dashboard-saved-heading h1 { margin-bottom: 0; }
@@ -248,7 +227,6 @@
   .dashboard-saved-sort { gap: 6px; padding: 8px; }
   .dashboard-saved-sort select { max-width: 130px; }
   .dashboard-saved-toolbar h2 { font-size: 12px; }
-  .dashboard-saved .dashboard-grid { row-gap: 24px; }
 }
 
 /* Desktop navigation and page content resize together on hover or focus.

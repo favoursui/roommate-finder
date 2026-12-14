@@ -1,5 +1,6 @@
 'use client';
 
+import { cardPageSize } from './card-grid';
 import { BlockedUsersSkeleton, CardGridSkeleton, InboxSkeleton, ProfileSkeleton, PropertySkeleton, SettingsSkeleton } from './page-skeletons';
 import { HelpSupport } from './help-support';
 import { ListerAnalytics } from './lister-analytics';
@@ -23,7 +24,7 @@ export function DashboardPageSkeleton({ view, settings, contact, listingId, list
   } else if (view === 'profile' || view === 'settings') content = <ProfileSkeleton lister={listerLayout} />;
   else if (view === 'analytics') content = <div inert><ListerAnalytics listings={null} pendingAccount /></div>;
   else if (view === 'listings' && listingId) content = <PropertySkeleton />;
-  else if (view === 'saved' || view === 'browse') content = <><Skeleton variant="heading" /><div className="skeleton-panel-lines"><Skeleton /><Skeleton variant="short" /></div><CardGridSkeleton kind="room" /></>;
+  else if (view === 'saved' || view === 'browse') content = <><Skeleton variant="heading" /><div className="skeleton-panel-lines"><Skeleton /><Skeleton variant="short" /></div><CardGridSkeleton kind="room" count={cardPageSize(view)} /></>;
   else if (view === 'home' && !listerLayout) content = <><Skeleton variant="heading" /><Skeleton /><div className="dashboard-search"><Skeleton /><Skeleton /><Skeleton /></div><div className="dashboard-card-section"><Skeleton variant="heading" /><CardGridSkeleton kind="roommate" /></div></>;
   const seekerContent = view === 'profile' ? (settings ? 'dashboard-notification-preferences' : 'dashboard-own-profile') : '';
   const contentClass = view === 'messages' ? (contact ? 'dashboard-profile-main' : 'dashboard-messages-main') :

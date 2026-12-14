@@ -24,12 +24,12 @@ export function RoommateCard({ name, occupation, location, budget, traits, updat
       {onToggleSave && <button type="button" className="card-save" aria-label={saveAction === 'remove' ? `Remove ${name} from saved` : saved ? `Unsave ${name}` : `Save ${name}`} aria-pressed={saveAction === 'remove' ? undefined : !!saved} disabled={saving} onClick={onToggleSave}>{saveAction === 'remove' ? <Trash2 size={19} /> : <Heart size={21} fill={saved ? 'currentColor' : 'none'} />}</button>}
     </div>
     <div className="roommate-content">
-      <div className="roommate-name"><h3>{name}</h3><span>{occupation}</span></div>
+      <div className="roommate-name"><h3 title={name}>{name}</h3><span title={occupation}>{occupation}</span></div>
       <p className="roommate-intent">Looking for Roommate</p>
-      <p className="roommate-location"><DesignIcon name="location" />{location}</p>
+      <p className="roommate-location"><DesignIcon name="location" /><span title={location}>{location}</span></p>
       <p className="roommate-budget">{budget}</p>
       <p className="roommate-move"><DesignIcon name="calendar" />{moveIn}</p>
-      <div className="roommate-traits">{traits.map((trait, index) => <span key={`${trait}-${index}`}>{trait}</span>)}</div>
+      <div className="roommate-traits">{traits.map((trait, index) => <span key={`${trait}-${index}`} title={trait}>{trait}</span>)}</div>
       <DesignIcon name="roommate-divider" className="roommate-divider" />
       <p className="roommate-updated">{updated}</p>
       <button className="primary-button" onClick={onViewProfile}>View Profile</button>

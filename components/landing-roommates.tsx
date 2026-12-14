@@ -1,5 +1,6 @@
 'use client';
 
+import { CARDS_PER_ROW } from './card-grid';
 import { CardGridSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -28,7 +29,7 @@ export function LandingRoommates({ filters }: { filters: ListingFilters | null }
   const [retry, setRetry] = useState(0);
   const [selected, setSelected] = useState<Person | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const query = new URLSearchParams({ page_size: '3', city: filters?.city.trim() || '', area: filters?.area.trim() || '' }).toString();
+  const query = new URLSearchParams({ page_size: String(CARDS_PER_ROW), city: filters?.city.trim() || '', area: filters?.area.trim() || '' }).toString();
   useEffect(() => {
     const controller = new AbortController();
     async function load() {

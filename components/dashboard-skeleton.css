@@ -29,8 +29,7 @@
   animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
 }
 .loading-fields :is(input,select,textarea,button), .loading-fields ::placeholder { color: transparent; }
-.skeleton-action { display: block; width: 76%; height: 46px; margin: 12px auto 0; border-radius: 16px; }
-:is(.room-content,.roommate-content) > .dashboard-skeleton { margin-block: 10px; }
+:is(.room-content,.roommate-content) > .dashboard-skeleton { margin-block: 4px; }
 .skeleton-panel-lines { display: grid; gap: 16px; padding-block: 12px; }
 .skeleton-settings-group { margin-bottom: 32px; }
 .skeleton-settings-group > .dashboard-skeleton { margin-bottom: 10px; }

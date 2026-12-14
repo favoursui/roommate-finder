@@ -1,8 +1,9 @@
+import { CARDS_PER_ROW } from './card-grid';
 import { ConversationSkeleton, Skeleton } from './dashboard-skeleton';
 
-export function CardGridSkeleton({ kind, grid = 'dashboard-grid' }: { kind: 'room' | 'roommate'; grid?: string }) {
+export function CardGridSkeleton({ kind, grid = 'dashboard-grid', count = CARDS_PER_ROW }: { kind: 'room' | 'roommate'; grid?: string; count?: number }) {
   return <div className={grid} role="status" aria-label={kind === 'room' ? 'Loading rooms' : 'Loading roommates'}>
-    {[0, 1, 2].map(index => <article key={index} aria-hidden="true" className={kind === 'room' ? 'room-card' : 'roommate-card'}>
+    {Array.from({ length: count }, (_, index) => <article key={index} aria-hidden="true" className={kind === 'room' ? 'room-card' : 'roommate-card'}>
       <div className="room-image-slot skeleton-surface" />
       <div className={kind === 'room' ? 'room-content' : 'roommate-content'}>
         <Skeleton variant="short" /><Skeleton /><Skeleton /><Skeleton variant="short" />

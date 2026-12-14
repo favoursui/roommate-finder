@@ -7,7 +7,7 @@ const listing = {
   monthly_rent: 30000000, is_available: true, amenities: ['Private Bathroom', 'Prepaid Meter', 'Water', 'Parking', 'Security'],
   available_from: null, created_at: new Date().toISOString(), images: [],
 };
-const feed = (items = [listing], total = items.length, pages = 1) => ({ items, total, pages, page: 1, page_size: 3 });
+const feed = (items = [listing], total = items.length, pages = 1) => ({ items, total, pages, page: 1, page_size: 4 });
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/listings?**', route => route.fulfill({ json: feed([]) }));
@@ -78,7 +78,7 @@ test('pagination and focus refresh use backend results', async ({ page }) => {
   let published = false;
   await page.route('**/api/listings?**', route => {
     const second = new URL(route.request().url()).searchParams.get('page') === '2';
-    return route.fulfill({ json: published ? feed([{ ...listing, title: second ? 'Another published room' : listing.title }], 4, 2) : feed([]) });
+    return route.fulfill({ json: published ? feed([{ ...listing, title: second ? 'Another published room' : listing.title }], 5, 2) : feed([]) });
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'No listings found' })).toBeVisible();
@@ -183,22 +183,31 @@ test('mobile menu opens before JavaScript is available', async ({ browser }) => 
   await context.close();
 });
 
-for (const width of [1440, 768, 390, 320]) {
+for (const [width, columns] of [[1440, 4], [980, 3], [768, 2], [390, 1], [320, 1]]) {
   test(`live cards preserve layout at ${width}px`, async ({ page }) => {
-    await page.route('**/api/listings?**', route => route.fulfill({ json: feed() }));
+    const rooms = Array.from({ length: 4 }, (_, i) => ({ ...listing, id: String(i) }));
+    const people = rooms.map(({ id }) => ({ id, display_name: 'Test Seeker', preferences: { budget_min: 50000, budget_max: 150000 } }));
+    await page.route('**/api/listings?**', route => {
+      expect(new URL(route.request().url()).searchParams.get('page_size')).toBe('4');
+      return route.fulfill({ json: feed(rooms) });
+    });
+    await page.route('**/api/member/dashboard?**', route => {
+      expect(new URL(route.request().url()).searchParams.get('page_size')).toBe('4');
+      return route.fulfill({ json: { roommates: { items: people } } });
+    });
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
-    await expect(page.locator('.room-card')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
-    await expect(page.locator('[data-asset-slot="listing-image"]')).toBeVisible();
-    if (width === 1440) {
-      const box = await page.locator('.room-card').boundingBox();
-      expect(box?.width).toBe(408);
-      expect(box?.height).toBeCloseTo(705, 0);
-      expect((await page.locator('.room-image-slot').boundingBox())?.height).toBe(256);
-      await expect(page.locator('.room-card')).toHaveCSS('border-radius', '20px');
+    for (const selector of ['.room-card', '.roommate-card']) {
+      const cards = page.locator(selector);
+      await expect(cards.locator('.primary-button')).toHaveCount(4);
+      const boxes = await cards.evaluateAll(elements => elements.map(el => el.getBoundingClientRect().toJSON()));
+      expect(boxes.filter(box => box.top === boxes[0].top)).toHaveLength(columns);
+      expect(boxes.every(box => box.width <= 360 && box.height < 510)).toBeTruthy();
+      await expect(cards.first().locator('.room-image-slot')).toBeVisible();
+      await expect(cards.first()).toHaveCSS('border-radius', '20px');
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     if (width < 950) {
       await page.getByLabel('Toggle navigation menu').click();
       await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'How it Works' }).click();
