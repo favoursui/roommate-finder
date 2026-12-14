@@ -1,15 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
+import { X } from 'lucide-react';
 import { approvalProof, linkCode, localIdentity, publicKey, shareMessageKey, type ChatIdentity, type KeyDirectory } from './chat-crypto';
 
 type Request = <T>(path: string, options?: RequestInit) => Promise<T>;
 const post = (body: object) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-export function ChatDeviceLink({ user, identity, request, refresh }: {
+export function ChatDeviceLink({ dialogRef, title, user, identity, request, refresh }: {
+  dialogRef: RefObject<HTMLDialogElement | null>; title: string;
   user: string; identity: ChatIdentity | null; request: Request; refresh: () => void;
 }) {
-  const [open, setOpen] = useState(!identity);
   const [code, setCode] = useState('');
   const [issued, setIssued] = useState('');
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export function ChatDeviceLink({ user, identity, request, refresh }: {
     const result = await request<{ code: string }>('chat/devices/request', post({ public_key: local.publicKey }));
     if (await linkCode(local.publicKey) !== result.code) throw new Error('Device code mismatch. Try again.');
     setIssued(result.code.match(/.{4}/g)!.join('-'));
-    setNotice('On your original browser, open Messages → Link a device and enter this code within 10 minutes.');
+    setNotice('On your original browser, open any conversation and choose “Link a device” from the three-dot menu. Enter this code within 10 minutes.');
   }
 
   async function checkApproval() {
@@ -69,15 +70,21 @@ export function ChatDeviceLink({ user, identity, request, refresh }: {
     finally { setBusy(false); }
   }
 
-  return <section className="chat-device-link" aria-label="Messaging devices">
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{original ? 'Link a device' : identity ? 'Sync chat history' : 'Link this browser'}</button>
-    {open && <div>{original ? <>
-      <label>Code from your other device <input autoComplete="off" spellCheck={false} value={code} onChange={e => setCode(e.target.value)} /></label>
-      <button disabled={busy || !code.trim()} onClick={() => void run(approve)}>Approve and share history</button>
-    </> : <>
-      <button disabled={busy} onClick={() => void run(requestCode)}>{issued ? 'Renew link code' : 'Get link code'}</button>
-      {issued && <><strong>{issued}</strong><button disabled={busy} onClick={() => void run(checkApproval)}>Check approval</button></>}
-    </>}
-    <p role="status">{notice || (original ? 'Only enter a code displayed on a device you own.' : 'Use your original browser to approve this device and share earlier messages.')}</p></div>}
-  </section>;
+  return <dialog ref={dialogRef} className="dashboard-dialog chat-device-link" aria-labelledby="chat-device-title"
+    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <div>
+      <h2 id="chat-device-title">{title}</h2>
+      {original ? <>
+        <label>Code from your other device
+          <input autoComplete="off" spellCheck={false} disabled={busy} value={code} onChange={e => setCode(e.target.value)} />
+        </label>
+        <button type="button" disabled={busy || !code.trim()} onClick={() => void run(approve)}>Approve and share history</button>
+      </> : <>
+        <button type="button" disabled={busy} onClick={() => void run(requestCode)}>{issued ? 'Renew link code' : 'Get link code'}</button>
+        {issued && <><strong>{issued}</strong><button type="button" disabled={busy} onClick={() => void run(checkApproval)}>Check approval</button></>}
+      </>}
+      <p role="status">{notice || (original ? 'Only enter a code displayed on a device you own.' : 'Use your original browser to approve this device and share earlier messages.')}</p>
+      <button type="button" className="dashboard-dialog-close" aria-label="Close device linking" onClick={() => dialogRef.current?.close()}><X size={20} /></button>
+    </div>
+  </dialog>;
 }

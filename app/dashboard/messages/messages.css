@@ -44,6 +44,15 @@
 .chat-options-menu { position: absolute; top: 36px; right: 0; width: 180px; padding: 6px; border: 1px solid #eee; border-radius: 12px; background: white; box-shadow: 0 4px 20px #0002; z-index: 2; }
 .chat-options-menu button { display: block; width: 100%; border: 0; background: transparent; padding: 10px; text-align: left; border-radius: 6px; }
 .chat-options-menu button:hover { background: #ebebf5; }
+.chat-empty button { margin-top: 12px; color: var(--primary); text-decoration: underline; }
+.dashboard-dialog.chat-device-link { width: min(440px, calc(100vw - 32px)); padding: 0; }
+.chat-device-link > div { display: grid; gap: 16px; padding: 24px; font-size: 14px; }
+.chat-device-link h2 { margin: 0 40px 4px 0; font-size: 20px; }
+.chat-device-link label { display: grid; gap: 8px; }
+.chat-device-link input { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #d5d5d7; border-radius: 8px; font-size: 16px; }
+.chat-device-link button:not(.dashboard-dialog-close) { padding: 12px; border-radius: 10px; background: var(--primary); color: white; }
+.chat-device-link strong { text-align: center; font-size: 18px; letter-spacing: .04em; }
+.chat-device-link p { margin: 0; color: #505057; overflow-wrap: anywhere; }
 .chat-history { flex: 1; min-height: 0; overflow-y: auto; padding: 30px 0 24px; scrollbar-width: thin; }
 .chat-day { text-align: center; margin: 6px 0 54px; font-size: 16px; }
 .chat-message { width: fit-content; max-width: min(75%, 260px); margin: 0 0 16px; }

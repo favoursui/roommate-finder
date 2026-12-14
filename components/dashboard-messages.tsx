@@ -38,6 +38,7 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   const [identity, setIdentity] = useState<ChatIdentity | null>(null);
   const [keyError, setKeyError] = useState('');
   const [needsLink, setNeedsLink] = useState(false);
+  const deviceDialog = useRef<HTMLDialogElement>(null);
   const [keyAttempt, setKeyAttempt] = useState(0);
   const [keysReady, setKeysReady] = useState(false);
   const [feed, setFeed] = useState<Feed | null>(null);
@@ -94,6 +95,8 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
     return () => { cancelled = true; };
   }, [initialParticipant, initialConversation, request]);
   const selected = feed?.items.find(item => item.id === active) || (opened?.id === active ? opened : null);
+  const deviceLabel = identity ? (identity.deviceCode ? 'Sync chat history' : 'Link a device') : needsLink ? 'Link this browser' : null;
+  function openDeviceDialog() { deviceDialog.current?.showModal(); }
   const items = (loadedPage === page ? feed?.items : [])?.filter(item => {
     const person = item.participants.find(p => p.user.id !== userId)?.user;
     const mine = item.participants.find(p => p.user.id === userId);
@@ -103,7 +106,7 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   const unread = feed?.items.filter(item => !item.participants.find(p => p.user.id === userId)?.is_archived).reduce((sum, item) => sum + (item.participants.find(p => p.user.id === userId)?.unread_count || 0), 0);
   return <div className={variant === 'lister' ? 'lister-messages-page' : 'seeker-messages-page'}>
     {variant === 'lister' && <header className="lister-messages-heading"><h1>Messages &amp; Enquiries</h1><p>Connect with seekers and keep every enquiry in one place.</p></header>}
-    {(identity || needsLink) && <ChatDeviceLink key={userId} user={userId} identity={identity} request={request} refresh={() => setKeyAttempt(value => value + 1)} />}
+    {deviceLabel && <ChatDeviceLink key={userId} dialogRef={deviceDialog} title={deviceLabel} user={userId} identity={identity} request={request} refresh={() => setKeyAttempt(value => value + 1)} />}
     <div className={`dashboard-messages ${selected || openingThread ? 'chat-is-open' : ''}`}>
     <section className="chat-inbox" aria-label="Conversations">
       {variant === 'lister' && <div className="lister-conversations-heading"><h2>Conversations</h2><span title="Unread messages on this page">{unread ?? '—'} unread</span></div>}
@@ -121,10 +124,21 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
           <span className="chat-preview">{item.preview}</span>
           {unread > 0 && <span className="chat-unread" aria-label={`${unread} unread messages`}>{variant === 'lister' ? unread : null}</span>}
         </button>;
-      }) : <p className="chat-empty">{search || category !== 'all' ? 'No conversations match your search.' : 'No conversations yet. Messages from roommates and listers will appear here.'}</p>}</div>}
+      }) : <div className="chat-empty">
+        <p>{search || category !== 'all' ? 'No conversations match your search.' : 'No conversations yet. Messages from roommates and listers will appear here.'}</p>
+        {feed?.total === 0 && !selected && !openingThread && deviceLabel &&
+          <button type="button" aria-haspopup="dialog" onClick={openDeviceDialog}>{deviceLabel}</button>}
+      </div>}</div>}
       {feed && feed.pages > 1 && <nav className="chat-pagination" aria-label="Conversation pages"><button disabled={page <= 1} onClick={() => { setPage(value => value - 1); setActive(null); }}>Previous</button><span>{page} / {feed.pages}</span><button disabled={page >= feed.pages} onClick={() => { setPage(value => value + 1); setActive(null); }}>Next</button></nav>}
     </section>
-    {selected ? <ChatThread variant={variant} key={`${selected.id}:${initialDraft || ""}`} initialDraft={selected.id === initialConversation ? initialDraft : undefined} conversation={selected} userId={userId} identity={identity} keyError={keyError} request={request} onBack={() => setActive(null)} onUpdate={() => setRetry(value => value + 1)} /> : openingThread ? <ThreadSkeleton /> : <section className={variant === 'seeker' ? 'chat-no-selection seeker-chat-prompt' : 'chat-no-selection'}>
+    {selected ? <ChatThread
+      variant={variant} key={`${selected.id}:${initialDraft || ""}`}
+      initialDraft={selected.id === initialConversation ? initialDraft : undefined}
+      conversation={selected} userId={userId} identity={identity}
+      deviceLabel={deviceLabel} openDeviceDialog={openDeviceDialog}
+      keyError={needsLink ? 'Choose “Link this browser” from the three-dot menu to unlock your messages.' : keyError}
+      request={request} onBack={() => setActive(null)} onUpdate={() => setRetry(value => value + 1)}
+    /> : openingThread ? <ThreadSkeleton /> : <section className={variant === 'seeker' ? 'chat-no-selection seeker-chat-prompt' : 'chat-no-selection'}>
       {variant === 'seeker' ? <>
         <MessageCircle size={48} strokeWidth={0.8} aria-hidden="true" />
         <h2>Select a conversation</h2>
@@ -135,7 +149,13 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   </div></div>;
 }
 
-function ChatThread({ variant, conversation, initialDraft, userId, identity, keyError, request, onBack, onUpdate }: { variant: 'seeker' | 'lister'; conversation: Conversation; initialDraft?: string; userId: string; identity: ChatIdentity | null; keyError: string; request: Request; onBack: () => void; onUpdate: () => void }) {
+function ChatThread({
+  variant, conversation, initialDraft, userId, identity, deviceLabel, openDeviceDialog, keyError, request, onBack, onUpdate,
+}: {
+  variant: 'seeker' | 'lister'; conversation: Conversation; initialDraft?: string; userId: string;
+  identity: ChatIdentity | null; deviceLabel: string | null; openDeviceDialog: () => void;
+  keyError: string; request: Request; onBack: () => void; onUpdate: () => void;
+}) {
   const person = conversation.participants.find(p => p.user.id !== userId)?.user;
   const mine = conversation.participants.find(p => p.user.id === userId);
   const [messages, setMessages] = useState<(Message & { text: string })[]>([]);
@@ -270,7 +290,19 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
   }
   return <section className="chat-thread" aria-label={`Conversation with ${name(person)}`}>
     <header className="chat-thread-header"><button className="chat-back" aria-label="Back to conversations" onClick={onBack}><ArrowLeft /></button><Link className="chat-profile-link" aria-label={`View ${name(person)}’s profile`} href={`/dashboard/messages/${conversation.id}/profile`}><DashboardAvatar chat variant={variant} url={person?.avatar_url} name={name(person)} /><div><strong>{name(person)}</strong><span>{person?.location || (person?.role === 'lister' ? 'Property Lister' : 'Roommate')}</span></div><Verified person={person} /></Link>
-      <div className="chat-options"><button ref={optionsButton} aria-label="Conversation options" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreVertical size={21} /></button>{menu && <div ref={optionsMenu} className="chat-options-menu"><button disabled={settingsBusy} onClick={() => setting('is_muted', !mine?.is_muted)}>{mine?.is_muted ? 'Unmute' : 'Mute'} conversation</button><button disabled={settingsBusy} onClick={() => setting('is_pinned', !mine?.is_pinned)}>{mine?.is_pinned ? 'Unpin' : 'Pin'} conversation</button><button onClick={() => setMenu(false)}>Close menu</button></div>}</div>
+      <div className="chat-options">
+        <button ref={optionsButton} aria-label="Conversation options" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreVertical size={21} /></button>
+        {menu && <div ref={optionsMenu} className="chat-options-menu">
+          <button disabled={settingsBusy} onClick={() => setting('is_muted', !mine?.is_muted)}>{mine?.is_muted ? 'Unmute' : 'Mute'} conversation</button>
+          <button disabled={settingsBusy} onClick={() => setting('is_pinned', !mine?.is_pinned)}>{mine?.is_pinned ? 'Unpin' : 'Pin'} conversation</button>
+          {deviceLabel && <button type="button" aria-haspopup="dialog" onClick={() => {
+            setMenu(false);
+            optionsButton.current?.focus();
+            openDeviceDialog();
+          }}>{deviceLabel}</button>}
+          <button onClick={() => setMenu(false)}>Close menu</button>
+        </div>}
+      </div>
     </header>
     {variant === 'lister' && <div className="lister-thread-actions"><button disabled={settingsBusy} onClick={() => void setting('is_archived', !mine?.is_archived)}><Archive size={16} />{mine?.is_archived ? 'Unarchive' : 'Archive'}</button><Link href={`/dashboard/messages/${conversation.id}/profile`} title="Report this user from their profile"><Flag size={16} />Report</Link><Link className="lister-chat-block" href={`/dashboard/messages/${conversation.id}/profile`} title="Block this user from their profile"><Ban size={16} />Block</Link></div>}
     <div className="chat-history" ref={scroll} onScroll={() => { const el = scroll.current!; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} aria-label="Message history">
